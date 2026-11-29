@@ -2,6 +2,11 @@
 
 A dependency-free Python library for visualizing logical Bluetooth mesh networks as SVG, with an optional interactive JavaScript viewer. It works independently of Home Assistant and any device vendor. It visualizes caller-supplied logical reachability; it does not implement the Bluetooth Mesh protocol.
 
+![Bluetooth mesh visualization example](mesh-preview.svg)
+
+*Example of a Bluetooth mesh network with multiple
+gateways, BLE adapters and availability-based grouping.*
+
 ## Installation
 
 Requires Python 3.10 or later. Install the wheel directly from GitHub Releases:
@@ -43,7 +48,8 @@ Open `mesh.svg` in a browser to view the diagram. To try the interactive example
 python examples/demo.py
 ```
 
-Open the generated `examples/explorer.html`. It contains a single synthetic network with reachable and unreachable lights, a historical gateway, an ungrouped light and an alternative route. No hardware, server or internet connection is required. The demo also provides zoom and pan.
+The command regenerates the README preview and the interactive explorer from
+synthetic data. Both files work locally without hardware or a server. Select Hallway in the explorer to see an alternative route.
 
 ## Python API
 

@@ -9,18 +9,24 @@ def demo_svg():
                   "online": True, "type": "LOCAL BLUETOOTH ADAPTER"},
         "proxy": {"name": "ESP32 Proxy", "mac": "02:00:00:01:00:02",
                   "online": True, "type": "BLUETOOTH PROXY"},
+        "offline": {"name": "Spare proxy", "online": False, "type": "BLUETOOTH PROXY"},
     }
     names = ["Ceiling light", "Floor lamp", "Kitchen", "Hallway",
-             "Dining room", "Bedroom", "Office", "Garage"]
+             "Dining room", "Bedroom", "Office", "Garage",
+             "Study gateway", "Attic light", "Desk lamp", "Reading light", "Bookcase",
+             "Window light"]
     devices = {
         i: {"name": name, "mesh_id": i, "mac": f"02:00:00:02:00:{i:02X}"}
         for i, name in enumerate(names, 1)
     }
-    ble_links = [("local", 1, -52), ("proxy", 2, -64)]
-    mesh_links = [(1, 3), (1, 4), (2, 4), (2, 5)]
-    preferred = {3: 1, 4: 1, 5: 2}
-    last = {**preferred, 6: 2, 7: 2}
-    return generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred, last)
+    ble_links = [("local", 1, -52), ("proxy", 2, None), ("local", 9, -59), ("proxy", 10, -67)]
+    mesh_links = [(1, 3), (1, 4), (2, 4), (2, 5), (9, 11), (9, 12), (9, 13)]
+    preferred = {3: 1, 4: 1, 5: 2, 11: 9, 12: 9, 13: 9}
+    last = {**preferred, 6: 2, 7: 2, 14: 9}
+    return generate_mesh_svg(
+        adapters, devices, ble_links, mesh_links, preferred, last,
+        labels={"diagram": "Example Bluetooth mesh"},
+    )
 
 
 def demo_html(svg):
@@ -72,6 +78,10 @@ svg.addEventListener('pointercancel', () => drag = null);
 
 
 if __name__ == "__main__":
+    svg = demo_svg()
+    preview = Path(__file__).resolve().parents[1] / "mesh-preview.svg"
+    preview.write_text(svg + "\n", encoding="utf-8")
     output = Path(__file__).with_name("explorer.html")
-    output.write_text(demo_html(demo_svg()), encoding="utf-8")
+    output.write_text(demo_html(svg), encoding="utf-8")
+    print(preview.resolve())
     print(output.resolve())

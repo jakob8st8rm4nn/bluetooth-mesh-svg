@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2138.0" height="1052.0" viewBox="-29.0 32.0 2138.0 1052.0" role="img" aria-label="Example Bluetooth mesh" data-select-hint="Tap or hover over a device" data-missing-routes="{count} connection(s) without a clear path">
+<rect x="-29.0" y="32.0" width="2138.0" height="1052.0" rx="12" fill="#15191f"/>
+<style>svg[data-missing-routes] .node:focus{outline:none} svg[data-missing-routes] .node:focus-visible > rect{stroke-width:3}</style>
+<g font-family="Arial,sans-serif" text-anchor="middle">
+<line class="divider" x1="19.0" x2="2061.0" y1="878.0" y2="878.0" stroke="#8495a8" stroke-opacity=".65" stroke-width="1.5"/>
+<rect class="region" data-group="d0" x="19.0" y="80.0" width="602.0" height="292" rx="26" fill="#48bc98" fill-opacity=".055" stroke="#48bc98" stroke-opacity=".8" stroke-width="1.7" stroke-dasharray="8 7"/>
+<rect class="region" data-group="d1" x="19.0" y="404.0" width="602.0" height="426" rx="26" fill="#d39958" fill-opacity=".055" stroke="#d39958" stroke-opacity=".8" stroke-width="1.7" stroke-dasharray="8 7"/>
+<rect class="region" data-group="d8" x="1459.0" y="104.0" width="602.0" height="560" rx="26" fill="#93b97b" fill-opacity=".055" stroke="#93b97b" stroke-opacity=".8" stroke-width="1.7" stroke-dasharray="8 7"/>
+<g class="edge" data-a="a0" data-b="d0" data-alt="0" data-label="-52 dBm" style="display:inline" pointer-events="none">
+<path d="M905.0 341.0 C751.0 341.0 868.04 226.0 597.0 226.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="344.4146679284604" stroke-dasharray="144.99262451387156 67.27863132488707 344.4146679284604" stroke-linecap="round"/>
+<text x="764.8060861124761" y="261.85780052850265" font-size="15" fill="#65a9e3" font-weight="400">-52 dBm</text>
+</g>
+<g class="edge" data-a="a1" data-b="d1" data-alt="0" data-label="RSSI: —" style="display:inline" pointer-events="none">
+<path d="M905.0 455.0 C751.0 455.0 868.04 617.0 597.0 617.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="372.7314051174478" stroke-dasharray="164.67398284729947 47.8022281269557 372.7314051174478" stroke-linecap="round"/>
+<text x="771.5042950867473" y="572.2356028575595" font-size="15" fill="#65a9e3" font-weight="400">RSSI: —</text>
+</g>
+<g class="edge" data-a="a0" data-b="d8" data-alt="0" data-label="-59 dBm" style="display:inline" pointer-events="none">
+<path d="M1175.0 341.0 C1329.0 341.0 1211.96 384.0 1483.0 384.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="313.90380833841306" stroke-dasharray="107.08667802366976 99.64531142835496 313.90380833841306" stroke-linecap="round"/>
+<text x="1326.3680120279237" y="379.7708302298224" font-size="15" fill="#65a9e3" font-weight="400">-59 dBm</text>
+</g>
+<g class="edge" data-a="a1" data-b="d9" data-alt="0" data-label="-67 dBm" style="display:inline" pointer-events="none">
+<path d="M1175.0 455.0 C1329.0 455.0 1211.96 751.0 1483.0 751.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="471.012483151594" stroke-dasharray="216.22906429076434 37.89523146594789 471.012483151594" stroke-linecap="round"/>
+<text x="1296.6818566429458" y="639.9994545332482" font-size="15" fill="#65a9e3" font-weight="400">-67 dBm</text>
+</g>
+<g class="edge" data-a="d0" data-b="d2" data-alt="0" data-label="" style="display:inline" pointer-events="none">
+<path d="M373.0 226.0 C320.0 226.0 320.0 159.0 267.0 159.0" fill="none" stroke="#48bc98" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+</g>
+<g class="edge" data-a="d0" data-b="d3" data-alt="0" data-label="" style="display:inline" pointer-events="none">
+<path d="M373.0 226.0 C320.0 226.0 320.0 293.0 267.0 293.0" fill="none" stroke="#48bc98" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+</g>
+<g class="edge" data-a="d1" data-b="d4" data-alt="0" data-label="" style="display:inline" pointer-events="none">
+<path d="M373.0 617.0 C320.0 617.0 320.0 483.0 267.0 483.0" fill="none" stroke="#48bc98" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+</g>
+<g class="edge" data-a="d1" data-b="d5" data-alt="0" data-label="" style="display:inline" pointer-events="none">
+<path d="M373.0 617.0 C320.0 617.0 320.0 617.0 267.0 617.0" fill="none" stroke="#bb656a" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+</g>
+<g class="edge" data-a="d1" data-b="d6" data-alt="0" data-label="" style="display:inline" pointer-events="none">
+<path d="M373.0 617.0 C320.0 617.0 320.0 751.0 267.0 751.0" fill="none" stroke="#bb656a" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+</g>
+<g class="edge" data-a="d8" data-b="d10" data-alt="0" data-label="" style="display:inline" pointer-events="none">
+<path d="M1707.0 384.0 C1760.0 384.0 1760.0 183.0 1813.0 183.0" fill="none" stroke="#48bc98" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+</g>
+<g class="edge" data-a="d8" data-b="d11" data-alt="0" data-label="" style="display:inline" pointer-events="none">
+<path d="M1707.0 384.0 C1760.0 384.0 1760.0 317.0 1813.0 317.0" fill="none" stroke="#48bc98" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+</g>
+<g class="edge" data-a="d8" data-b="d12" data-alt="0" data-label="" style="display:inline" pointer-events="none">
+<path d="M1707.0 384.0 C1760.0 384.0 1760.0 451.0 1813.0 451.0" fill="none" stroke="#48bc98" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+</g>
+<g class="edge" data-a="d8" data-b="d13" data-alt="0" data-label="" style="display:inline" pointer-events="none">
+<path d="M1707.0 384.0 C1760.0 384.0 1760.0 585.0 1813.0 585.0" fill="none" stroke="#bb656a" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+</g>
+<g class="edge" data-a="d1" data-b="d3" data-alt="1" data-label="" style="display:none" pointer-events="none">
+<path d="M373.0 617.0 C320.0 617.0 320.0 293.0 267.0 293.0" fill="none" stroke="#48bc98" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+</g>
+<g class="node" data-id="a0" tabindex="0" role="button" aria-label="Raspberry Pi · hci0" style="cursor:pointer"><title>Raspberry Pi · hci0</title>
+<rect x="905.0" y="296.0" width="270" height="90" rx="10" fill="#252b33" stroke="#8495a8" stroke-width="1.6"/>
+<text x="1040" y="314.0" font-size="10" fill="#a6b0bd" font-weight="400">LOCAL BLUETOOTH ADAPTER</text>
+<text x="1040" y="336.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Raspberry Pi · hci0</text>
+<text x="1040" y="355.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:01:00:01</text>
+<text x="1040" y="375.0" font-size="13" fill="#65a9e3" font-weight="400">Online</text>
+</g>
+<g class="node" data-id="a1" tabindex="0" role="button" aria-label="ESP32 Proxy" style="cursor:pointer"><title>ESP32 Proxy</title>
+<rect x="905.0" y="410.0" width="270" height="90" rx="10" fill="#252b33" stroke="#8495a8" stroke-width="1.6"/>
+<text x="1040" y="428.0" font-size="10" fill="#a6b0bd" font-weight="400">BLUETOOTH PROXY</text>
+<text x="1040" y="450.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">ESP32 Proxy</text>
+<text x="1040" y="469.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:01:00:02</text>
+<text x="1040" y="489.0" font-size="13" fill="#65a9e3" font-weight="400">Online</text>
+</g>
+<g class="node" data-id="a2" tabindex="0" role="button" aria-label="Spare proxy" style="cursor:pointer"><title>Spare proxy</title>
+<rect x="905.0" y="524.0" width="270" height="90" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
+<text x="1040" y="542.0" font-size="10" fill="#a6b0bd" font-weight="400">BLUETOOTH PROXY</text>
+<text x="1040" y="564.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Spare proxy</text>
+<text x="1040" y="583.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: Unknown</text>
+<text x="1040" y="603.0" font-size="13" fill="#bb656a" font-weight="400">Offline</text>
+</g>
+<g class="node" data-id="d0" tabindex="0" role="button" aria-label="Ceiling light" style="cursor:pointer"><title>Ceiling light</title>
+<rect x="373.0" y="171.0" width="224" height="110" rx="10" fill="#18344b" stroke="#65a9e3" stroke-width="1.6"/>
+<text x="485" y="189.0" font-size="10" fill="#65a9e3" font-weight="400">GATEWAY</text>
+<text x="485" y="211.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Ceiling light</text>
+<text x="485" y="231.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 1</text>
+<text x="485" y="250.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:01</text>
+<text x="485" y="270.0" font-size="13" fill="#65a9e3" font-weight="400">Connected</text>
+</g>
+<g class="node" data-id="d2" tabindex="0" role="button" aria-label="Kitchen" style="cursor:pointer"><title>Kitchen</title>
+<rect x="43.0" y="104.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
+<text x="155" y="122.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
+<text x="155" y="144.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Kitchen</text>
+<text x="155" y="164.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 3</text>
+<text x="155" y="183.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:03</text>
+<text x="155" y="203.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
+</g>
+<g class="node" data-id="d3" tabindex="0" role="button" aria-label="Hallway" style="cursor:pointer"><title>Hallway</title>
+<rect x="43.0" y="238.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
+<text x="155" y="256.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
+<text x="155" y="278.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Hallway</text>
+<text x="155" y="298.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 4</text>
+<text x="155" y="317.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:04</text>
+<text x="155" y="337.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
+</g>
+<g class="node" data-id="d1" tabindex="0" role="button" aria-label="Floor lamp" style="cursor:pointer"><title>Floor lamp</title>
+<rect x="373.0" y="562.0" width="224" height="110" rx="10" fill="#18344b" stroke="#65a9e3" stroke-width="1.6"/>
+<text x="485" y="580.0" font-size="10" fill="#65a9e3" font-weight="400">GATEWAY</text>
+<text x="485" y="602.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Floor lamp</text>
+<text x="485" y="622.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 2</text>
+<text x="485" y="641.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:02</text>
+<text x="485" y="661.0" font-size="13" fill="#65a9e3" font-weight="400">Connected</text>
+</g>
+<g class="node" data-id="d4" tabindex="0" role="button" aria-label="Dining room" style="cursor:pointer"><title>Dining room</title>
+<rect x="43.0" y="428.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
+<text x="155" y="446.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
+<text x="155" y="468.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Dining room</text>
+<text x="155" y="488.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 5</text>
+<text x="155" y="507.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:05</text>
+<text x="155" y="527.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
+</g>
+<g class="node" data-id="d5" tabindex="0" role="button" aria-label="Bedroom" style="cursor:pointer"><title>Bedroom</title>
+<rect x="43.0" y="562.0" width="224" height="110" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
+<text x="155" y="580.0" font-size="10" fill="#bb656a" font-weight="400">LIGHT</text>
+<text x="155" y="602.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Bedroom</text>
+<text x="155" y="622.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 6</text>
+<text x="155" y="641.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:06</text>
+<text x="155" y="661.0" font-size="13" fill="#bb656a" font-weight="400">Unreachable</text>
+</g>
+<g class="node" data-id="d6" tabindex="0" role="button" aria-label="Office" style="cursor:pointer"><title>Office</title>
+<rect x="43.0" y="696.0" width="224" height="110" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
+<text x="155" y="714.0" font-size="10" fill="#bb656a" font-weight="400">LIGHT</text>
+<text x="155" y="736.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Office</text>
+<text x="155" y="756.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 7</text>
+<text x="155" y="775.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:07</text>
+<text x="155" y="795.0" font-size="13" fill="#bb656a" font-weight="400">Unreachable</text>
+</g>
+<g class="node" data-id="d8" tabindex="0" role="button" aria-label="Study gateway" style="cursor:pointer"><title>Study gateway</title>
+<rect x="1483.0" y="329.0" width="224" height="110" rx="10" fill="#18344b" stroke="#65a9e3" stroke-width="1.6"/>
+<text x="1595" y="347.0" font-size="10" fill="#65a9e3" font-weight="400">GATEWAY</text>
+<text x="1595" y="369.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Study gateway</text>
+<text x="1595" y="389.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 9</text>
+<text x="1595" y="408.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:09</text>
+<text x="1595" y="428.0" font-size="13" fill="#65a9e3" font-weight="400">Connected</text>
+</g>
+<g class="node" data-id="d10" tabindex="0" role="button" aria-label="Desk lamp" style="cursor:pointer"><title>Desk lamp</title>
+<rect x="1813.0" y="128.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
+<text x="1925" y="146.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
+<text x="1925" y="168.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Desk lamp</text>
+<text x="1925" y="188.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 11</text>
+<text x="1925" y="207.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0B</text>
+<text x="1925" y="227.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
+</g>
+<g class="node" data-id="d11" tabindex="0" role="button" aria-label="Reading light" style="cursor:pointer"><title>Reading light</title>
+<rect x="1813.0" y="262.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
+<text x="1925" y="280.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
+<text x="1925" y="302.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Reading light</text>
+<text x="1925" y="322.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 12</text>
+<text x="1925" y="341.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0C</text>
+<text x="1925" y="361.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
+</g>
+<g class="node" data-id="d12" tabindex="0" role="button" aria-label="Bookcase" style="cursor:pointer"><title>Bookcase</title>
+<rect x="1813.0" y="396.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
+<text x="1925" y="414.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
+<text x="1925" y="436.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Bookcase</text>
+<text x="1925" y="456.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 13</text>
+<text x="1925" y="475.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0D</text>
+<text x="1925" y="495.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
+</g>
+<g class="node" data-id="d13" tabindex="0" role="button" aria-label="Window light" style="cursor:pointer"><title>Window light</title>
+<rect x="1813.0" y="530.0" width="224" height="110" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
+<text x="1925" y="548.0" font-size="10" fill="#bb656a" font-weight="400">LIGHT</text>
+<text x="1925" y="570.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Window light</text>
+<text x="1925" y="590.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 14</text>
+<text x="1925" y="609.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0E</text>
+<text x="1925" y="629.0" font-size="13" fill="#bb656a" font-weight="400">Unreachable</text>
+</g>
+<g class="node" data-id="d9" tabindex="0" role="button" aria-label="Attic light" style="cursor:pointer"><title>Attic light</title>
+<rect x="1483.0" y="696.0" width="224" height="110" rx="10" fill="#18344b" stroke="#65a9e3" stroke-width="1.6"/>
+<text x="1595" y="714.0" font-size="10" fill="#65a9e3" font-weight="400">GATEWAY</text>
+<text x="1595" y="736.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Attic light</text>
+<text x="1595" y="756.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 10</text>
+<text x="1595" y="775.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0A</text>
+<text x="1595" y="795.0" font-size="13" fill="#65a9e3" font-weight="400">Connected</text>
+</g>
+<g class="node" data-id="d7" tabindex="0" role="button" aria-label="Garage" style="cursor:pointer"><title>Garage</title>
+<rect x="928.0" y="926.0" width="224" height="110" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
+<text x="1040.0" y="944.0" font-size="10" fill="#bb656a" font-weight="400">LIGHT</text>
+<text x="1040.0" y="966.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Garage</text>
+<text x="1040.0" y="986.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 8</text>
+<text x="1040.0" y="1005.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:08</text>
+<text x="1040.0" y="1025.0" font-size="13" fill="#bb656a" font-weight="400">Unreachable</text>
+</g>
+</g></svg>
