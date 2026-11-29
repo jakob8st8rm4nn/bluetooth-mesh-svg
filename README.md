@@ -1,0 +1,152 @@
+# Bluetooth Mesh SVG
+
+A dependency-free Python library for visualizing logical Bluetooth mesh networks as SVG, with an optional interactive JavaScript viewer. It works independently of Home Assistant and any device vendor. It visualizes caller-supplied logical reachability; it does not implement the Bluetooth Mesh protocol.
+
+## Installation
+
+Requires Python 3.10 or later. Once published on PyPI:
+
+```sh
+python -m pip install bluetooth-mesh-svg
+```
+
+To install from a checkout, run `python -m pip install -e .` in the repository root.
+
+## Quick start
+
+```python
+from pathlib import Path
+from mesh_svg import generate_mesh_svg
+
+adapters = {
+    "proxy": {"name": "ESP32 Proxy", "mac": "02:00:00:01:00:01",
+              "online": True, "type": "BLUETOOTH PROXY"},
+}
+devices = {
+    1: {"name": "Ceiling light", "mesh_id": 1, "mac": "02:00:00:02:00:01"},
+    2: {"name": "Kitchen", "mesh_id": 2, "mac": "02:00:00:02:00:02"},
+    3: {"name": "Bedroom", "mesh_id": 3, "mac": "02:00:00:02:00:03"},
+    4: {"name": "Garage", "mesh_id": 4, "mac": "02:00:00:02:00:04"},
+}
+ble_links = [("proxy", 1, -56)]
+mesh_links = [(1, 2)]
+preferred = {2: 1}
+last = {2: 1, 3: 1}
+
+svg = generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred, last)
+Path("mesh.svg").write_text(svg, encoding="utf-8")
+```
+
+Open `mesh.svg` in a browser to view the diagram. To try the interactive example, install the checkout and run:
+
+```sh
+python examples/demo.py
+```
+
+Open the generated `examples/explorer.html`. It contains a single synthetic network with reachable and unreachable lights, a historical gateway, an ungrouped light and an alternative route. No hardware, server or internet connection is required. The demo also provides zoom and pan.
+
+## Python API
+
+```python
+generate_mesh_svg(adapters, devices, ble_links, mesh_links,
+                  preferred=None, last=None, labels=None) -> str
+```
+
+| Argument | Contents |
+| --- | --- |
+| `adapters` | Dictionary keyed by stable adapter ID. Each value has `name` (str), `online` (bool), optional `mac` (str or None) and optional `type` (display text). |
+| `devices` | Dictionary keyed by stable device ID. Each value has `name` (str), `mesh_id` and optional `mac` (str or None). Includes gateway devices. |
+| `ble_links` | Tuples `(adapter_id, gateway_id, rssi)`; one per active gateway, with a known online adapter. RSSI is a value in dBm or `None` if unknown. |
+| `mesh_links` | Tuples `(gateway_id, device_id)` for confirmed logical reachability through active gateways, including alternative routes. |
+| `preferred` | Mapping of device IDs to current preferred gateway IDs. Routes must be present in `mesh_links` to mark a non-gateway device reachable. |
+| `last` | Mapping of device IDs to last confirmed gateway IDs, or `None` when no history exists. |
+| `labels` | Optional dictionary overriding English display text. |
+
+Use unique, hashable IDs (e.g. strings or integers, not `None`) within each dictionary. A gateway is identified by its BLE link, not by an extra role field. Adapter `type` is just a display string; the caller can supply `LOCAL BLUETOOTH ADAPTER`, `BLUETOOTH PROXY` or any other designation. Invalid BLE and mesh links raise `ValueError`.
+
+The caller supplies snapshots of real data and retains route history. The generator does not discover devices, select gateways, measure RSSI or infer physical mesh hops. It is stateless and does not change the supplied dictionaries.
+
+### Diagram semantics
+
+- Blue gateway: active BLE connection; this does not assert a fresh light status for the gateway itself.
+- Green light: a confirmed preferred gateway. Red light: no confirmed preferred gateway.
+- Red lights remain in their last gateway group while that gateway is active; otherwise they appear below the divider. Retain the last gateway ID even after disconnection. Initially it is `None`.
+- Blue links show BLE connections with RSSI, or `RSSI: —` if unavailable. Dashed links show logical current (green) or historical (red) reachability, not physical hops.
+- Group borders and backgrounds interpolate from red through orange and yellow to green according to the reachable fraction of assigned lights. The gateway itself is excluded; empty groups have no enclosure.
+
+## Display labels
+
+English is the default. Override only the labels you need; the library does not detect or manage languages. For example, using the data from Quick start:
+
+```python
+svg = generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred, last,
+    labels={"lamp": "LAMPE", "reachable": "Erreichbar",
+            "unreachable": "Nicht erreichbar", "connected": "Verbunden",
+            "mesh_id": "Mesh-ID"})
+```
+
+All supported keys and English defaults:
+
+| Key | Default |
+| --- | --- |
+| `lamp` | LIGHT |
+| `gateway` | GATEWAY |
+| `adapter` | BLUETOOTH ADAPTER |
+| `reachable` | Reachable |
+| `unreachable` | Unreachable |
+| `connected` | Connected |
+| `online` | Online |
+| `offline` | Offline |
+| `unknown` | Unknown |
+| `mesh_id` | Mesh ID |
+| `mac` | MAC |
+| `rssi` | RSSI |
+| `diagram` | Bluetooth mesh |
+| `select_hint` | Tap or hover over a device |
+| `missing_routes` | {count} connection(s) without a clear path |
+
+Keep `{count}` in a custom `missing_routes` string to display the number of failed routes. Adapter `type` overrides the `adapter` default. Device names are never stretched or squeezed. Long names are shortened in static SVGs using a width estimate; the interactive viewer measures the actual font and displays as much of the original name as fits. Tooltips always show the complete device name. Other long labels may be fitted to the available space.
+
+## Interactive viewer
+
+`viewer_javascript()` returns the bundled JavaScript as a string. Place the SVG inline in your HTML (not in an `<img>` element) and load the script. For example, continuing the Quick start:
+
+```python
+from mesh_svg import viewer_javascript
+
+html = f'''<!doctype html><meta charset="utf-8">
+{svg}
+<div id="info" aria-live="polite"></div>
+<script>
+{viewer_javascript()}
+mountMesh(document.querySelector('svg'), document.getElementById('info'));
+</script>'''
+Path("mesh.html").write_text(html, encoding="utf-8")
+```
+
+`mountMesh(svg, info)` initializes one SVG and returns a viewer with `focus(id)`, `reset()` and `originalView`. It handles hover, click and keyboard selection, highlighting related devices and showing alternative links. The info element displays the selected device name, or the selection hint when nothing is selected, and any routing warnings. Zoom and pan are host UI features (see `examples/demo.py`). For a new snapshot, replace the SVG and mount its replacement. All viewer labels travel with the SVG.
+
+The layout and collision avoidance are heuristic, not a guarantee of shortest paths or collision-free results for every network. A route without a clear path is reported in the info element. Dense layouts may still contain overlapping lines or RSSI labels.
+
+## Development and release
+
+```sh
+python -m pip install -e .
+python -m unittest discover -s tests -p test_mesh.py -v
+```
+
+Browser tests require Playwright and Chromium (development only):
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/test_viewer.py
+```
+
+Set `CHROMIUM_PATH` to use an existing Chromium installation. Synthetic regression cases live in `tests/fixtures.py`; they do not generate demo files. Tests cover availability, gateway transitions, geometry, group colors, translations and interactive connections, including meshes with up to 200 devices.
+
+GitHub Actions runs tests on Python 3.10 and 3.13 and browser tests on 3.13. To publish, configure PyPI Trusted Publishing for `publish.yml` and the `pypi` environment, then create a GitHub release tagged `v1.0.0` (or the matching package version for a later release). Once published, a Home Assistant integration can declare `"requirements": ["bluetooth-mesh-svg==1.0.0"]` in its manifest.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

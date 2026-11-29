@@ -1,0 +1,100 @@
+import os
+from pathlib import Path
+from runpy import run_path
+from mesh_svg import generate_mesh_svg, viewer_javascript
+from fixtures import CASES, german_svg
+
+def load(page, svg):
+    page.goto("about:blank")
+    page.set_content(svg + '<div id="info"></div><script>' + viewer_javascript() +
+                     "\nconst svg=document.querySelector('svg'); const viewer=mountMesh(svg,document.getElementById('info')); </script>")
+
+def main():
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'), args=['--no-sandbox'])
+        page = browser.new_page()
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        for case, args in CASES.items():
+            load(page, generate_mesh_svg(*args))
+            result = page.evaluate('''() => {
+              const result={tested:0,bad:0,missing:0,labels:0,labelMissing:0,labelOverlap:0,otherBLE:0,otherMesh:0};
+              const ns=[...svg.querySelectorAll('.node')];
+              const hit=(p,b,pad=0)=>p.x>b.x-pad&&p.x<b.x+b.width+pad&&p.y>b.y-pad&&p.y<b.y+b.height+pad;
+              const overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+              for(const n of [null,...(ns.length>60?ns.filter((_,i)=>i%17===0):ns)]){
+                const r=viewer.focus(n?.dataset.id||null);result.tested++;result.missing+=r.missing;result.labels+=r.unlabelled;
+                const visible=ns.filter(n=>n.style.opacity==='1').map(n=>[n.dataset.id,n.querySelector('rect').getBBox()]);
+                const shown=[...svg.querySelectorAll('.edge')].filter(e=>e.style.display!=='none').map(e=>{
+                  const path=e.querySelector('path'),len=path.getTotalLength();
+                  return {e,points:Array.from({length:Math.ceil(len/5)+1},(_,i)=>path.getPointAtLength(Math.min(len,i*5)))};
+                });
+                const labelBoxes=[];
+                for(const {e,points} of shown){
+                  const obstacles=visible.filter(([id])=>![e.dataset.a,e.dataset.b].includes(id));
+                  if(points.some(p=>obstacles.some(([,b])=>hit(p,b,12))))result.bad++;
+                  if(!e.dataset.a.startsWith('a'))continue;
+                  const text=e.querySelector('text');
+                  if(e.querySelector('rect')||!text||text.textContent!==e.dataset.label){result.labelMissing++;continue}
+                  const b={x:+text.getAttribute('x')-45,y:+text.getAttribute('y')-19,width:90,height:28};
+                  if(labelBoxes.some(a=>overlap(a,b)))result.labelOverlap++;
+                  labelBoxes.push(b);
+                  for(const other of shown){
+                    if(other.e!==e&&other.points.some(p=>hit(p,b)))result[other.e.dataset.a.startsWith('a')?'otherBLE':'otherMesh']++;
+                  }
+                }
+              }
+              viewer.reset();return result;
+            }''')
+            print(case, result, flush=True)
+            assert not any(result[k] for k in ('bad','missing','labels','labelMissing','labelOverlap','otherBLE','otherMesh'))
+        # Verify both caller-provided translations and the default viewer strings.
+        load(page, generate_mesh_svg(*CASES['mixed']))
+        assert page.locator('#info').inner_text() == 'Tap or hover over a device'
+        load(page, german_svg(CASES['mixed']))
+        assert page.locator('#info').inner_text() == 'Gerät antippen oder mit der Maus darüberfahren'
+        assert page.locator('[data-id="d2"] text').last.text_content() == 'Erreichbar'
+        assert page.locator('[data-id="a0"] text').first.text_content() == 'LOKALER BLUETOOTH-ADAPTER'
+        page.evaluate("viewer.focus('d4')")
+        assert page.locator('#info').inner_text() == page.locator('[data-id="d4"]').get_attribute('aria-label')
+        page.evaluate("viewer.focus('d2')")
+        assert page.locator('#info').inner_text() == page.locator('[data-id="d2"]').get_attribute('aria-label')
+        page.evaluate('viewer.reset()')
+        load(page, generate_mesh_svg(*CASES['mixed']))
+        assert page.locator('#info').inner_text() == 'Tap or hover over a device'
+        assert page.locator('[data-id="d2"] text').last.text_content() == 'Reachable'
+        a,d,b,m,pref,last=CASES['mixed']
+        d={k:dict(v) for k,v in d.items()}
+        d[1]['name']='EGLO Zigbee RGB+TW'; d[3]['name']='W'*80
+        load(page, generate_mesh_svg(a,d,b,m,pref,last))
+        assert page.locator('[data-id="d0"] .device-name').text_content() == d[1]['name']
+        long=page.locator('[data-id="d2"] .device-name')
+        assert long.text_content().endswith('…')
+        assert long.evaluate('e => e.getComputedTextLength()') <= 208
+        assert long.get_attribute('textLength') is None
+        assert page.locator('[data-id="d2"] title').text_content() == d[3]['name']
+        print('English/German labels, name measurement and tooltip: OK', flush=True)
+        demo = run_path(str(Path(__file__).resolve().parents[1] / 'examples' / 'demo.py'))
+        page.goto('about:blank')
+        page.set_content(demo['demo_html'](demo['demo_svg']()))
+        node = page.locator('[data-id="d3"]')
+        node.click()
+        assert node.evaluate("e => e.style.opacity") == '1'
+        assert page.locator('#info').inner_text().startswith('Hallway')
+        assert page.locator('.edge[data-alt="1"]').evaluate("e => e.style.display") == 'inline'
+        node.press('Enter')
+        assert page.locator('#info').inner_text() == 'Tap or hover over a device'
+        initial = page.locator('svg').get_attribute('viewBox')
+        page.click('#plus')
+        assert page.locator('svg').get_attribute('viewBox') != initial
+        page.click('#fit')
+        assert page.locator('svg').get_attribute('viewBox') == initial
+        print('Public demo: click, keyboard, zoom and fit OK', flush=True)
+        assert not errors, errors
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()
