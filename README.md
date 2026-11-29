@@ -4,10 +4,10 @@ A dependency-free Python library for visualizing logical Bluetooth mesh networks
 
 ## Installation
 
-Requires Python 3.10 or later. Once published on PyPI:
+Requires Python 3.10 or later. Install the wheel directly from GitHub Releases:
 
 ```sh
-python -m pip install bluetooth-mesh-svg
+python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.0.0/bluetooth_mesh_svg-1.0.0-py3-none-any.whl
 ```
 
 To install from a checkout, run `python -m pip install -e .` in the repository root.
@@ -145,7 +145,22 @@ python tests/test_viewer.py
 
 Set `CHROMIUM_PATH` to use an existing Chromium installation. Synthetic regression cases live in `tests/fixtures.py`; they do not generate demo files. Tests cover availability, gateway transitions, geometry, group colors, translations and interactive connections, including meshes with up to 200 devices.
 
-GitHub Actions runs tests on Python 3.10 and 3.13 and browser tests on 3.13. To publish, configure PyPI Trusted Publishing for `publish.yml` and the `pypi` environment, then create a GitHub release tagged `v1.0.0` (or the matching package version for a later release). Once published, a Home Assistant integration can declare `"requirements": ["bluetooth-mesh-svg==1.0.0"]` in its manifest.
+GitHub Actions runs tests on Python 3.10 and 3.13 and browser tests on 3.13.
+
+### GitHub release
+
+From the repository root at the release commit, build the wheel and source archive and check their metadata:
+
+```sh
+python -m pip install build twine
+python -m build
+python -m twine check --strict dist/*
+```
+
+Create a GitHub release with a tag matching the version in `pyproject.toml`.
+For version 1.0.0, use `v1.0.0`. Attach the wheel and source archive from
+`dist/` as release assets. The installation command above uses the wheel's
+direct download URL.
 
 ## License
 
