@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.0]
+
+- Expose stable selection keys and restore pinned viewer selections across updated snapshots.
+
 ## [1.0.0]
 
 - Initial public release.

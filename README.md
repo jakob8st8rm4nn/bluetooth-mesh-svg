@@ -12,7 +12,7 @@ gateways, BLE adapters and availability-based grouping.*
 Requires Python 3.10 or later. Install the wheel directly from GitHub Releases:
 
 ```sh
-python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.0.0/bluetooth_mesh_svg-1.0.0-py3-none-any.whl
+python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.1.0/bluetooth_mesh_svg-1.1.0-py3-none-any.whl
 ```
 
 To install from a checkout, run `python -m pip install -e .` in the repository root.
@@ -130,7 +130,14 @@ mountMesh(document.querySelector('svg'), document.getElementById('info'));
 Path("mesh.html").write_text(html, encoding="utf-8")
 ```
 
-`mountMesh(svg, info)` initializes one SVG and returns a viewer with `focus(id)`, `reset()` and `originalView`. It handles hover, click and keyboard selection, highlighting related devices and showing alternative links. The info element displays the selected device name, or the selection hint when nothing is selected, and any routing warnings. Zoom and pan are host UI features (see `examples/demo.py`). For a new snapshot, replace the SVG and mount its replacement. All viewer labels travel with the SVG.
+`mountMesh(svg, info)` initializes one SVG and returns a viewer with `focus(id)`, `reset()` and `originalView`. It handles hover, click and keyboard selection, highlighting related devices and showing alternative links. The info element displays the selected device name, or the selection hint when nothing is selected, and any routing warnings. Zoom and pan are host UI features (see `examples/demo.py`). All viewer labels travel with the SVG.
+
+- `viewer.focus(id)` highlights a node using its current SVG `data-id`. It leaves the pinned selection unchanged. These IDs can change between snapshots.
+- `viewer.selectedKey` returns the pinned selection key, or `null` if nothing is pinned. Hover leaves this value unchanged.
+- `viewer.selectKey(key)` pins and highlights the node with that key. Use `null` to clear the selection. A key missing from the snapshot also clears the selection.
+- `viewer.reset()` clears the pin and restores the unhighlighted diagram.
+
+To preserve a pin across snapshots, save `viewer.selectedKey` before replacing the SVG, then pass the saved key to `selectKey()` on the new viewer. Selection keys distinguish adapters from devices and are stable for string and integer IDs. Other hashable IDs require a stable and unique Python `repr()` within their adapter or device dictionary.
 
 The layout and collision avoidance are heuristic, not a guarantee of shortest paths or collision-free results for every network. A route without a clear path is reported in the info element. Dense layouts may still contain overlapping lines or RSSI labels.
 
@@ -160,13 +167,13 @@ From the repository root at the release commit, build the wheel and source archi
 ```sh
 python -m pip install build twine
 python -m build
-python -m twine check --strict dist/*
+python -m twine check --strict dist/bluetooth_mesh_svg-1.1.0-py3-none-any.whl dist/bluetooth_mesh_svg-1.1.0.tar.gz
 ```
 
 Create a GitHub release with a tag matching the version in `pyproject.toml`.
-For version 1.0.0, use `v1.0.0`. Attach the wheel and source archive from
-`dist/` as release assets. The installation command above uses the wheel's
-direct download URL.
+For version 1.1.0, use `v1.1.0`. Attach the two 1.1.0 files checked above.
+For later releases, substitute the target version in both file names. The
+installation command above uses the wheel's direct download URL.
 
 ## License
 

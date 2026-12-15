@@ -75,15 +75,48 @@ def main():
         assert long.evaluate('e => e.getComputedTextLength()') <= 208
         assert long.get_attribute('textLength') is None
         assert page.locator('[data-id="d2"] title').text_content() == d[3]['name']
+        # Hover is transient; a pinned key survives a changed index and can be cleared.
+        load(page, generate_mesh_svg({'a':{'name':'Adapter','online':False}}, {}, [], []))
+        page.locator('.node').hover()
+        assert page.evaluate('viewer.selectedKey') is None
+        page.locator('.node').click()
+        key=page.evaluate('viewer.selectedKey')
+        assert key is not None
+        load(page, generate_mesh_svg({'new':{'name':'New','online':False},'a':{'name':'Renamed','online':False}}, {}, [], []))
+        page.evaluate('key=>viewer.selectKey(key)',key)
+        assert page.locator('#info').inner_text()=='Renamed'
+        assert page.evaluate('viewer.selectedKey')==key
+        page.locator('[aria-label="Renamed"]').click()
+        assert page.evaluate('viewer.selectedKey') is None
+        page.evaluate('()=>viewer.selectKey("missing")')
+        assert page.evaluate('viewer.selectedKey') is None
+        # Selecting a faded node moves it to another SVG layer.
+        first = page.locator('[aria-label="New"]')
+        second = page.locator('[aria-label="Renamed"]')
+        first.focus()
+        page.keyboard.press('Enter')
+        assert page.locator('#info').inner_text() == 'New'
+        second.focus()
+        page.keyboard.press('Enter')
+        assert page.locator('#info').inner_text() == 'Renamed'
+        assert second.evaluate('node => node === document.activeElement')
+        page.keyboard.press('Enter')
+        assert page.evaluate('viewer.selectedKey') is None
+        assert second.evaluate('node => node === document.activeElement')
         print('English/German labels, name measurement and tooltip: OK', flush=True)
         demo = run_path(str(Path(__file__).resolve().parents[1] / 'examples' / 'demo.py'))
-        page.goto('about:blank')
+        # Isolate the demo from the preceding pointer interactions.
+        page.close()
+        page = browser.new_page()
+        page.on('pageerror', lambda e: errors.append(str(e)))
         page.set_content(demo['demo_html'](demo['demo_svg']()))
         node = page.locator('[data-id="d3"]')
         node.click()
         assert node.evaluate("e => e.style.opacity") == '1'
         assert page.locator('#info').inner_text().startswith('Hallway')
         assert page.locator('.edge[data-alt="1"]').evaluate("e => e.style.display") == 'inline'
+        # Verify keyboard deselection independently of a mouse hover.
+        page.mouse.move(0, 0)
         node.press('Enter')
         assert page.locator('#info').inner_text() == 'Tap or hover over a device'
         initial = page.locator('svg').get_attribute('viewBox')

@@ -51,7 +51,14 @@ function mountMesh(svg, info) {
       if(adapters.has(id))edges.filter(e=>visible.has(e.dataset.a)&&!adapters.has(e.dataset.a)&&e.dataset.alt==='0').forEach(include);
       else edges.filter(e=>adapters.has(e.dataset.a)&&visible.has(e.dataset.b)).forEach(include);
     }
-    nodes.forEach(n=>{const show=visible.has(n.dataset.id);n.style.opacity=show?'1':'.12';const p=show?activeNodes:faded;if(n.parentNode!==p)p.append(n)});
+    const root=svg.getRootNode(), focused=root.activeElement;
+    nodes.forEach(n=>{
+      const show=visible.has(n.dataset.id), layer=show?activeNodes:faded;
+      n.style.opacity=show?'1':'.12';
+      if(n.parentNode!==layer) layer.append(n);
+    });
+    // Moving a focused SVG node between layers can blur it.
+    if(nodes.includes(focused) && root.activeElement!==focused) focused.focus({preventScroll:true});
     regions.forEach(r=>r.style.opacity=visible.has(r.dataset.group)?'1':'.15');
     const shown=[];let missing=0;
     edges.forEach(e=>{if(e.parentNode!==lines)lines.append(e);const want=id?active.has(e):e.dataset.alt==='0';e.style.display=want?'inline':'none';if(!want)return;
@@ -92,5 +99,8 @@ function mountMesh(svg, info) {
     n.addEventListener('click',e=>{e.stopPropagation();toggle()});n.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();toggle()}});
   });
   svg.addEventListener('click',()=>{locked=null;focus(null)});focus(null);
-  return {focus,reset:()=>{locked=null;focus(null)},originalView};
+  return {focus,reset:()=>{locked=null;focus(null)},originalView,
+    get selectedKey(){return nodes.find(n=>n.dataset.id===locked)?.dataset.key ?? null},
+    selectKey(key){locked=nodes.find(n=>n.dataset.key===key)?.dataset.id ?? null;return focus(locked)}
+  };
 }

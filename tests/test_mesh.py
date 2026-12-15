@@ -39,6 +39,15 @@ class MeshTests(unittest.TestCase):
        if i!=j:
         self.assertFalse(any(x-1<px<u+1 and y-1<py<v+1 for px,py in other),(name,a,b,'RSSI'))
         if ol:self.assertFalse(overlap(label,ol,2))
+ def test_selection_keys(self):
+  adapters={1:{'name':'Adapter','online':False}, '1':{'name':'Other','online':False}}
+  devices={1:{'name':'Lamp','mesh_id':1}, '1':{'name':'Other lamp','mesh_id':2}}
+  def keys(a,d):
+   root=ET.fromstring(generate_mesh_svg(a,d,[],[]))
+   return {n.get('aria-label'):n.get('data-key') for n in root.findall('.//s:g[@class="node"]',NS)}
+  initial=keys(adapters,devices)
+  self.assertEqual(len(set(initial.values())),4)
+  self.assertEqual(initial,keys(dict(reversed(list(adapters.items()))),dict(reversed(list(devices.items())))))
  def test_unknown_rssi(self):
   a,d,b,m,p,l=CASES['001']; b=[(b[0][0],b[0][1],None)]
   root=ET.fromstring(generate_mesh_svg(a,d,b,m,p,l))

@@ -52,28 +52,28 @@
 <g class="edge" data-a="d1" data-b="d3" data-alt="1" data-label="" style="display:none" pointer-events="none">
 <path d="M373.0 617.0 C320.0 617.0 320.0 293.0 267.0 293.0" fill="none" stroke="#48bc98" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
 </g>
-<g class="node" data-id="a0" tabindex="0" role="button" aria-label="Raspberry Pi · hci0" style="cursor:pointer"><title>Raspberry Pi · hci0</title>
+<g class="node" data-id="a0" data-key="a:&#x27;local&#x27;" tabindex="0" role="button" aria-label="Raspberry Pi · hci0" style="cursor:pointer"><title>Raspberry Pi · hci0</title>
 <rect x="905.0" y="296.0" width="270" height="90" rx="10" fill="#252b33" stroke="#8495a8" stroke-width="1.6"/>
 <text x="1040" y="314.0" font-size="10" fill="#a6b0bd" font-weight="400">LOCAL BLUETOOTH ADAPTER</text>
 <text x="1040" y="336.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Raspberry Pi · hci0</text>
 <text x="1040" y="355.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:01:00:01</text>
 <text x="1040" y="375.0" font-size="13" fill="#65a9e3" font-weight="400">Online</text>
 </g>
-<g class="node" data-id="a1" tabindex="0" role="button" aria-label="ESP32 Proxy" style="cursor:pointer"><title>ESP32 Proxy</title>
+<g class="node" data-id="a1" data-key="a:&#x27;proxy&#x27;" tabindex="0" role="button" aria-label="ESP32 Proxy" style="cursor:pointer"><title>ESP32 Proxy</title>
 <rect x="905.0" y="410.0" width="270" height="90" rx="10" fill="#252b33" stroke="#8495a8" stroke-width="1.6"/>
 <text x="1040" y="428.0" font-size="10" fill="#a6b0bd" font-weight="400">BLUETOOTH PROXY</text>
 <text x="1040" y="450.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">ESP32 Proxy</text>
 <text x="1040" y="469.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:01:00:02</text>
 <text x="1040" y="489.0" font-size="13" fill="#65a9e3" font-weight="400">Online</text>
 </g>
-<g class="node" data-id="a2" tabindex="0" role="button" aria-label="Spare proxy" style="cursor:pointer"><title>Spare proxy</title>
+<g class="node" data-id="a2" data-key="a:&#x27;offline&#x27;" tabindex="0" role="button" aria-label="Spare proxy" style="cursor:pointer"><title>Spare proxy</title>
 <rect x="905.0" y="524.0" width="270" height="90" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
 <text x="1040" y="542.0" font-size="10" fill="#a6b0bd" font-weight="400">BLUETOOTH PROXY</text>
 <text x="1040" y="564.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Spare proxy</text>
 <text x="1040" y="583.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: Unknown</text>
 <text x="1040" y="603.0" font-size="13" fill="#bb656a" font-weight="400">Offline</text>
 </g>
-<g class="node" data-id="d0" tabindex="0" role="button" aria-label="Ceiling light" style="cursor:pointer"><title>Ceiling light</title>
+<g class="node" data-id="d0" data-key="d:1" tabindex="0" role="button" aria-label="Ceiling light" style="cursor:pointer"><title>Ceiling light</title>
 <rect x="373.0" y="171.0" width="224" height="110" rx="10" fill="#18344b" stroke="#65a9e3" stroke-width="1.6"/>
 <text x="485" y="189.0" font-size="10" fill="#65a9e3" font-weight="400">GATEWAY</text>
 <text x="485" y="211.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Ceiling light</text>
@@ -81,7 +81,7 @@
 <text x="485" y="250.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:01</text>
 <text x="485" y="270.0" font-size="13" fill="#65a9e3" font-weight="400">Connected</text>
 </g>
-<g class="node" data-id="d2" tabindex="0" role="button" aria-label="Kitchen" style="cursor:pointer"><title>Kitchen</title>
+<g class="node" data-id="d2" data-key="d:3" tabindex="0" role="button" aria-label="Kitchen" style="cursor:pointer"><title>Kitchen</title>
 <rect x="43.0" y="104.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
 <text x="155" y="122.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
 <text x="155" y="144.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Kitchen</text>
@@ -89,7 +89,7 @@
 <text x="155" y="183.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:03</text>
 <text x="155" y="203.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
 </g>
-<g class="node" data-id="d3" tabindex="0" role="button" aria-label="Hallway" style="cursor:pointer"><title>Hallway</title>
+<g class="node" data-id="d3" data-key="d:4" tabindex="0" role="button" aria-label="Hallway" style="cursor:pointer"><title>Hallway</title>
 <rect x="43.0" y="238.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
 <text x="155" y="256.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
 <text x="155" y="278.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Hallway</text>
@@ -97,7 +97,7 @@
 <text x="155" y="317.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:04</text>
 <text x="155" y="337.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
 </g>
-<g class="node" data-id="d1" tabindex="0" role="button" aria-label="Floor lamp" style="cursor:pointer"><title>Floor lamp</title>
+<g class="node" data-id="d1" data-key="d:2" tabindex="0" role="button" aria-label="Floor lamp" style="cursor:pointer"><title>Floor lamp</title>
 <rect x="373.0" y="562.0" width="224" height="110" rx="10" fill="#18344b" stroke="#65a9e3" stroke-width="1.6"/>
 <text x="485" y="580.0" font-size="10" fill="#65a9e3" font-weight="400">GATEWAY</text>
 <text x="485" y="602.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Floor lamp</text>
@@ -105,7 +105,7 @@
 <text x="485" y="641.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:02</text>
 <text x="485" y="661.0" font-size="13" fill="#65a9e3" font-weight="400">Connected</text>
 </g>
-<g class="node" data-id="d4" tabindex="0" role="button" aria-label="Dining room" style="cursor:pointer"><title>Dining room</title>
+<g class="node" data-id="d4" data-key="d:5" tabindex="0" role="button" aria-label="Dining room" style="cursor:pointer"><title>Dining room</title>
 <rect x="43.0" y="428.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
 <text x="155" y="446.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
 <text x="155" y="468.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Dining room</text>
@@ -113,7 +113,7 @@
 <text x="155" y="507.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:05</text>
 <text x="155" y="527.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
 </g>
-<g class="node" data-id="d5" tabindex="0" role="button" aria-label="Bedroom" style="cursor:pointer"><title>Bedroom</title>
+<g class="node" data-id="d5" data-key="d:6" tabindex="0" role="button" aria-label="Bedroom" style="cursor:pointer"><title>Bedroom</title>
 <rect x="43.0" y="562.0" width="224" height="110" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
 <text x="155" y="580.0" font-size="10" fill="#bb656a" font-weight="400">LIGHT</text>
 <text x="155" y="602.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Bedroom</text>
@@ -121,7 +121,7 @@
 <text x="155" y="641.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:06</text>
 <text x="155" y="661.0" font-size="13" fill="#bb656a" font-weight="400">Unreachable</text>
 </g>
-<g class="node" data-id="d6" tabindex="0" role="button" aria-label="Office" style="cursor:pointer"><title>Office</title>
+<g class="node" data-id="d6" data-key="d:7" tabindex="0" role="button" aria-label="Office" style="cursor:pointer"><title>Office</title>
 <rect x="43.0" y="696.0" width="224" height="110" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
 <text x="155" y="714.0" font-size="10" fill="#bb656a" font-weight="400">LIGHT</text>
 <text x="155" y="736.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Office</text>
@@ -129,7 +129,7 @@
 <text x="155" y="775.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:07</text>
 <text x="155" y="795.0" font-size="13" fill="#bb656a" font-weight="400">Unreachable</text>
 </g>
-<g class="node" data-id="d8" tabindex="0" role="button" aria-label="Study gateway" style="cursor:pointer"><title>Study gateway</title>
+<g class="node" data-id="d8" data-key="d:9" tabindex="0" role="button" aria-label="Study gateway" style="cursor:pointer"><title>Study gateway</title>
 <rect x="1483.0" y="329.0" width="224" height="110" rx="10" fill="#18344b" stroke="#65a9e3" stroke-width="1.6"/>
 <text x="1595" y="347.0" font-size="10" fill="#65a9e3" font-weight="400">GATEWAY</text>
 <text x="1595" y="369.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Study gateway</text>
@@ -137,7 +137,7 @@
 <text x="1595" y="408.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:09</text>
 <text x="1595" y="428.0" font-size="13" fill="#65a9e3" font-weight="400">Connected</text>
 </g>
-<g class="node" data-id="d10" tabindex="0" role="button" aria-label="Desk lamp" style="cursor:pointer"><title>Desk lamp</title>
+<g class="node" data-id="d10" data-key="d:11" tabindex="0" role="button" aria-label="Desk lamp" style="cursor:pointer"><title>Desk lamp</title>
 <rect x="1813.0" y="128.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
 <text x="1925" y="146.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
 <text x="1925" y="168.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Desk lamp</text>
@@ -145,7 +145,7 @@
 <text x="1925" y="207.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0B</text>
 <text x="1925" y="227.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
 </g>
-<g class="node" data-id="d11" tabindex="0" role="button" aria-label="Reading light" style="cursor:pointer"><title>Reading light</title>
+<g class="node" data-id="d11" data-key="d:12" tabindex="0" role="button" aria-label="Reading light" style="cursor:pointer"><title>Reading light</title>
 <rect x="1813.0" y="262.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
 <text x="1925" y="280.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
 <text x="1925" y="302.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Reading light</text>
@@ -153,7 +153,7 @@
 <text x="1925" y="341.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0C</text>
 <text x="1925" y="361.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
 </g>
-<g class="node" data-id="d12" tabindex="0" role="button" aria-label="Bookcase" style="cursor:pointer"><title>Bookcase</title>
+<g class="node" data-id="d12" data-key="d:13" tabindex="0" role="button" aria-label="Bookcase" style="cursor:pointer"><title>Bookcase</title>
 <rect x="1813.0" y="396.0" width="224" height="110" rx="10" fill="#16392f" stroke="#48bc98" stroke-width="1.6"/>
 <text x="1925" y="414.0" font-size="10" fill="#48bc98" font-weight="400">LIGHT</text>
 <text x="1925" y="436.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Bookcase</text>
@@ -161,7 +161,7 @@
 <text x="1925" y="475.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0D</text>
 <text x="1925" y="495.0" font-size="13" fill="#48bc98" font-weight="400">Reachable</text>
 </g>
-<g class="node" data-id="d13" tabindex="0" role="button" aria-label="Window light" style="cursor:pointer"><title>Window light</title>
+<g class="node" data-id="d13" data-key="d:14" tabindex="0" role="button" aria-label="Window light" style="cursor:pointer"><title>Window light</title>
 <rect x="1813.0" y="530.0" width="224" height="110" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
 <text x="1925" y="548.0" font-size="10" fill="#bb656a" font-weight="400">LIGHT</text>
 <text x="1925" y="570.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Window light</text>
@@ -169,7 +169,7 @@
 <text x="1925" y="609.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0E</text>
 <text x="1925" y="629.0" font-size="13" fill="#bb656a" font-weight="400">Unreachable</text>
 </g>
-<g class="node" data-id="d9" tabindex="0" role="button" aria-label="Attic light" style="cursor:pointer"><title>Attic light</title>
+<g class="node" data-id="d9" data-key="d:10" tabindex="0" role="button" aria-label="Attic light" style="cursor:pointer"><title>Attic light</title>
 <rect x="1483.0" y="696.0" width="224" height="110" rx="10" fill="#18344b" stroke="#65a9e3" stroke-width="1.6"/>
 <text x="1595" y="714.0" font-size="10" fill="#65a9e3" font-weight="400">GATEWAY</text>
 <text x="1595" y="736.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Attic light</text>
@@ -177,7 +177,7 @@
 <text x="1595" y="775.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0A</text>
 <text x="1595" y="795.0" font-size="13" fill="#65a9e3" font-weight="400">Connected</text>
 </g>
-<g class="node" data-id="d7" tabindex="0" role="button" aria-label="Garage" style="cursor:pointer"><title>Garage</title>
+<g class="node" data-id="d7" data-key="d:8" tabindex="0" role="button" aria-label="Garage" style="cursor:pointer"><title>Garage</title>
 <rect x="928.0" y="926.0" width="224" height="110" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
 <text x="1040.0" y="944.0" font-size="10" fill="#bb656a" font-weight="400">LIGHT</text>
 <text x="1040.0" y="966.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Garage</text>

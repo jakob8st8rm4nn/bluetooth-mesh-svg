@@ -194,7 +194,8 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
         fill=('#252b33' if a else '#18344b' if g else '#16392f') if active else '#392326'
         role=n.get('type',labels['adapter']) if a else labels['gateway' if g else 'lamp']
         status=labels[('online' if active else 'offline') if a else 'connected' if g else 'reachable' if active else 'unreachable']
-        out.append(f'<g class="node" data-id="{ident(key)}" tabindex="0" role="button" aria-label="{escape(n["name"],quote=True)}" style="cursor:pointer"><title>{escape(n["name"])}</title>')
+        selection_key = escape(f"{typ}:{k!r}", quote=True)
+        out.append(f'<g class="node" data-id="{ident(key)}" data-key="{selection_key}" tabindex="0" role="button" aria-label="{escape(n["name"],quote=True)}" style="cursor:pointer"><title>{escape(n["name"])}</title>')
         top=yy-h/2
         out.append(f'<rect x="{x-w/2}" y="{top}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{GRAY if a and active else accent}" stroke-width="1.6"/>')
         txt(x,top+18,role,10,MUTED if a else accent,max_width=w-16)
