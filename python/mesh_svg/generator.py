@@ -7,6 +7,7 @@ BG, TEXT, MUTED = '#15191f', '#edf2f7', '#a6b0bd'
 BLUE, GREEN, RED, GRAY = '#65a9e3', '#48bc98', '#bb656a', '#8495a8'
 W, H, AW, AH, GAP, PAD = 224, 110, 270, 90, 48, 24
 DEVICE_GAP = 24
+UNGROUPED_CARD_GAP = 76
 GROUP_GAP = 32
 # Outer lane / lamp / internal corridor / gateway / BLE corridor / adapter.
 LX, LG, CX = 155, 485, 1040
@@ -15,7 +16,7 @@ WIDTH = 2*CX
 DEFAULT_LABELS = {
     'lamp': 'LIGHT', 'gateway': 'GATEWAY', 'adapter': 'BLUETOOTH ADAPTER',
     'reachable': 'Reachable', 'unreachable': 'Unreachable', 'connected': 'Connected',
-    'online': 'Online', 'offline': 'Offline', 'unknown': 'Unknown',
+    'online': 'Online', 'offline': 'Offline', 'disabled': 'Disabled', 'unknown': 'Unknown',
     'mesh_id': 'Mesh ID', 'mac': 'MAC', 'rssi': 'RSSI',
     'diagram': 'Bluetooth mesh',
     'select_hint': 'Tap or hover over a device',
@@ -42,17 +43,30 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
     deliberately not guessed: lamps without a confirmed route are unreachable.
     Historical routes to active gateways are drawn in red; lamps without an
     active gateway are placed below the divider.
+    Every adapter and device requires a Boolean disabled field. Disabled nodes
+    have no routes, and disabled devices appear below the divider.
     Mesh edges describe logical observations, not physical hops.
     labels optionally overrides English display strings, including viewer hints.
     """
     labels = {**DEFAULT_LABELS, **(labels or {})}
     preferred, last = preferred or {}, last or {}
     ble_links, mesh_links = list(ble_links), list(dict.fromkeys(mesh_links))
+    for kind, records in (('Adapter', adapters), ('Device', devices)):
+        for key, record in records.items():
+            if not isinstance(record.get('disabled'), bool):
+                raise ValueError(f"{kind} {key!r} must have a Boolean 'disabled' field")
+    disabled_adapters = {key for key, adapter in adapters.items() if adapter['disabled']}
+    disabled_devices = {key for key, device in devices.items() if device['disabled']}
     source = {g:a for a,g,r in ble_links}
-    if len(source)!=len(ble_links) or any(a not in adapters or g not in devices or not adapters[a]['online'] for a,g,r in ble_links):
+    if len(source)!=len(ble_links) or any(a not in adapters or g not in devices for a,g,r in ble_links):
         raise ValueError('Invalid BLE links')
     if any(g not in source or d not in devices for g,d in mesh_links):
         raise ValueError('Invalid mesh links')
+    ble_links = [(a,g,r) for a,g,r in ble_links if a not in disabled_adapters and g not in disabled_devices]
+    if any(not adapters[a]['online'] for a,g,r in ble_links):
+        raise ValueError('Invalid BLE links')
+    source = {g:a for a,g,r in ble_links}
+    mesh_links = [(g,d) for g,d in mesh_links if g in source and d not in disabled_devices]
     reach = defaultdict(list)
     for g,d in mesh_links:
         if g != d: reach[d].append(g)
@@ -60,7 +74,10 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
     reachable = {d for d,g in preferred.items() if g in reach[d]}
     members = defaultdict(list)
     ungrouped = []
-    for d,n in devices.items():
+    for d in devices:
+        if d in disabled_devices:
+            ungrouped.append(d)
+            continue
         if d in source: continue
         g = preferred.get(d) if d in reachable else last.get(d)
         if g in source and (d not in reachable or g in reach[d]): members[g].append(d)
@@ -106,12 +123,9 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
     divider=(max(b[3] for b in main)+GAP if main else 80) if ungrouped else None
     if ungrouped:
         y=divider+GAP
-        # Share the main diagram's outer edges, expanding only for a wider row.
-        row_width=W+(min(5,len(ungrouped))-1)*300
-        content_width=max(row_width,max(b[2] for b in main)-min(b[0] for b in main) if main else 0)
+        pitch = W + UNGROUPED_CARD_GAP
         for i,d in enumerate(ungrouped):
             col=i%5; count=min(5,len(ungrouped)-i//5*5)
-            pitch=(content_width-W)/(count-1) if count>1 else 0
             pos['d',d]=(center+(col-(count-1)/2)*pitch,y+H/2+(i//5)*(H+DEVICE_GAP),W,H)
     boxes=bounds()
     if divider is not None: boxes.append((center,divider,center,divider))
@@ -123,6 +137,12 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
          f'<rect x="{lo}" y="{top}" width="{hi-lo}" height="{height}" rx="12" fill="{BG}"/>',
          '<style>svg[data-missing-routes] .node:focus{outline:none} svg[data-missing-routes] .node:focus-visible > rect{stroke-width:3}</style>',
          '<g font-family="Arial,sans-serif" text-anchor="middle">']
+    if disabled_adapters or disabled_devices:
+        out.insert(1, '<defs><pattern id="mesh-disabled-stripes" width="13" height="13" '
+                      'patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+                      '<rect width="13" height="13" fill="#222429"/>'
+                      '<rect width="5" height="13" fill="#ffffff" opacity=".045"/>'
+                      '</pattern></defs>')
     def txt(x,y,t,size=13,color=TEXT,bold=False,max_width=None,extra=""):
         t = str(t)
         # Bound potentially wide strings without changing short text or card geometry.
@@ -189,15 +209,20 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
         out.append('</g>')
     for key,(x,yy,w,h) in pos.items():
         typ,k=key; a=typ=='a'; g=not a and k in source; n=adapters[k] if a else devices[k]
-        active=n['online'] if a else g or k in reachable
+        disabled = k in (disabled_adapters if a else disabled_devices)
+        active = not disabled and (n['online'] if a else g or k in reachable)
         accent=(BLUE if a or g else GREEN) if active else RED
         fill=('#252b33' if a else '#18344b' if g else '#16392f') if active else '#392326'
         role=n.get('type',labels['adapter']) if a else labels['gateway' if g else 'lamp']
         status=labels[('online' if active else 'offline') if a else 'connected' if g else 'reachable' if active else 'unreachable']
+        if disabled:
+            status = labels['disabled']
+            fill, accent = 'url(#mesh-disabled-stripes)', '#989ca4'
+        stroke = '#62666e' if disabled else GRAY if a and active else accent
         selection_key = escape(f"{typ}:{k!r}", quote=True)
         out.append(f'<g class="node" data-id="{ident(key)}" data-key="{selection_key}" tabindex="0" role="button" aria-label="{escape(n["name"],quote=True)}" style="cursor:pointer"><title>{escape(n["name"])}</title>')
         top=yy-h/2
-        out.append(f'<rect x="{x-w/2}" y="{top}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{GRAY if a and active else accent}" stroke-width="1.6"/>')
+        out.append(f'<rect x="{x-w/2}" y="{top}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>')
         txt(x,top+18,role,10,MUTED if a else accent,max_width=w-16)
         name=n['name']
         # Static SVG uses a conservative width estimate; the viewer refines it
@@ -211,7 +236,7 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
                 remaining-=width(c)
                 if remaining<0:
                     shown=name[:i]+'…'; break
-        txt(x,top+40,shown,16,TEXT,True,extra=' class="device-name"')
+        txt(x,top+40,shown,16,'#a9adb5' if disabled else TEXT,True,extra=' class="device-name"')
         if not a: txt(x,top+60,labels['mesh_id']+': '+str(n['mesh_id']),13,MUTED,max_width=w-16)
         txt(x,top+(59 if a else 79),labels['mac']+': '+(n.get('mac') or labels['unknown']),12,MUTED,max_width=w-16); txt(x,top+(79 if a else 99),status,13,accent,max_width=w-16); out.append('</g>')
     out.append('</g></svg>'); return '\n'.join(out)

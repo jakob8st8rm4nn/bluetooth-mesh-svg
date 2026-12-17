@@ -6,17 +6,19 @@ from mesh_svg import generate_mesh_svg, viewer_javascript
 def demo_svg():
     adapters = {
         "local": {"name": "Raspberry Pi · hci0", "mac": "02:00:00:01:00:01",
-                  "online": True, "type": "LOCAL BLUETOOTH ADAPTER"},
+                  "online": True, "disabled": False, "type": "LOCAL BLUETOOTH ADAPTER"},
         "proxy": {"name": "ESP32 Proxy", "mac": "02:00:00:01:00:02",
-                  "online": True, "type": "BLUETOOTH PROXY"},
-        "offline": {"name": "Spare proxy", "online": False, "type": "BLUETOOTH PROXY"},
+                  "online": True, "disabled": False, "type": "BLUETOOTH PROXY"},
+        "disabled": {"name": "Workshop proxy", "mac": "02:00:00:01:00:04",
+                     "online": False, "disabled": True, "type": "BLUETOOTH PROXY"},
+        "offline": {"name": "Spare proxy", "online": False, "disabled": False, "type": "BLUETOOTH PROXY"},
     }
     names = ["Ceiling light", "Floor lamp", "Kitchen", "Hallway",
              "Dining room", "Bedroom", "Office", "Garage",
              "Study gateway", "Attic light", "Desk lamp", "Reading light", "Bookcase",
-             "Window light"]
+             "Window light", "Porch light"]
     devices = {
-        i: {"name": name, "mesh_id": i, "mac": f"02:00:00:02:00:{i:02X}"}
+        i: {"name": name, "mesh_id": i, "disabled": name == "Porch light", "mac": f"02:00:00:02:00:{i:02X}"}
         for i, name in enumerate(names, 1)
     }
     ble_links = [("local", 1, -52), ("proxy", 2, None), ("local", 9, -59), ("proxy", 10, -67)]

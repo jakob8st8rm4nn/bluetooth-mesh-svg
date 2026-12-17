@@ -76,13 +76,13 @@ def main():
         assert long.get_attribute('textLength') is None
         assert page.locator('[data-id="d2"] title').text_content() == d[3]['name']
         # Hover is transient; a pinned key survives a changed index and can be cleared.
-        load(page, generate_mesh_svg({'a':{'name':'Adapter','online':False}}, {}, [], []))
+        load(page, generate_mesh_svg({'a':{'name':'Adapter','online':False, "disabled": False}}, {}, [], []))
         page.locator('.node').hover()
         assert page.evaluate('viewer.selectedKey') is None
         page.locator('.node').click()
         key=page.evaluate('viewer.selectedKey')
         assert key is not None
-        load(page, generate_mesh_svg({'new':{'name':'New','online':False},'a':{'name':'Renamed','online':False}}, {}, [], []))
+        load(page, generate_mesh_svg({'new':{'name':'New','online':False, "disabled": False},'a':{'name':'Renamed','online':False, "disabled": False}}, {}, [], []))
         page.evaluate('key=>viewer.selectKey(key)',key)
         assert page.locator('#info').inner_text()=='Renamed'
         assert page.evaluate('viewer.selectedKey')==key

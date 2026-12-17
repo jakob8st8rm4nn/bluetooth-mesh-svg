@@ -4,8 +4,8 @@ from mesh_svg import generate_mesh_svg
 NAMES=['Deckenleuchte','Stehleuchte','Treppenhaus','Flur','Küche','Vitrine','Wohnzimmer','Esstisch','Leselampe','Sideboard','Arbeitsplatte','Kücheninsel','Kinderzimmer','Schlafzimmer','Badezimmer','Garderobe','Eingang','Abstellraum','Terrasse','Garage','Keller','Büro','Gästezimmer','Balkon','Werkstatt','Spiegelleuchte','Nachttisch','Ankleide','Wandleuchte','Hauswirtschaft']
 
 def example(n,a,g):
-    adapters={i:dict(name='Raspberry Pi · hci0' if i==0 else f'ESP32 Proxy {i:02}',mac=f'02:00:00:01:{i//256:02X}:{i%256:02X}',type='LOCAL BLUETOOTH ADAPTER' if i==0 else 'BLUETOOTH PROXY',online=True) for i in range(a)}
-    devices={i:dict(name=NAMES[(i-1)%len(NAMES)]+(f' {1+(i-1)//len(NAMES)}' if i>len(NAMES) else ''),mac=f'02:00:00:02:{i//256:02X}:{i%256:02X}',mesh_id=i) for i in range(1,n+1)}
+    adapters={i:dict(name='Raspberry Pi · hci0' if i==0 else f'ESP32 Proxy {i:02}',mac=f'02:00:00:01:{i//256:02X}:{i%256:02X}',type='LOCAL BLUETOOTH ADAPTER' if i==0 else 'BLUETOOTH PROXY',online=True,disabled=False) for i in range(a)}
+    devices={i:dict(name=NAMES[(i-1)%len(NAMES)]+(f' {1+(i-1)//len(NAMES)}' if i>len(NAMES) else ''),mac=f'02:00:00:02:{i//256:02X}:{i%256:02X}',mesh_id=i,disabled=False) for i in range(1,n+1)}
     ble=[((i-1)%a,i,-45-(i*7)%34) for i in range(1,g+1)]
     links=[]; preferred={}; last={}
     for i in range(g+1,n+1):

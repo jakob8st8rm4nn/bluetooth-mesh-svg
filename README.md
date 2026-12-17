@@ -12,7 +12,7 @@ gateways, BLE adapters and availability-based grouping.*
 Requires Python 3.10 or later. Install the wheel directly from GitHub Releases:
 
 ```sh
-python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.1.0/bluetooth_mesh_svg-1.1.0-py3-none-any.whl
+python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.2.0/bluetooth_mesh_svg-1.2.0-py3-none-any.whl
 ```
 
 To install from a checkout, run `python -m pip install -e .` in the repository root.
@@ -25,13 +25,13 @@ from mesh_svg import generate_mesh_svg
 
 adapters = {
     "proxy": {"name": "ESP32 Proxy", "mac": "02:00:00:01:00:01",
-              "online": True, "type": "BLUETOOTH PROXY"},
+              "online": True, "disabled": False, "type": "BLUETOOTH PROXY"},
 }
 devices = {
-    1: {"name": "Ceiling light", "mesh_id": 1, "mac": "02:00:00:02:00:01"},
-    2: {"name": "Kitchen", "mesh_id": 2, "mac": "02:00:00:02:00:02"},
-    3: {"name": "Bedroom", "mesh_id": 3, "mac": "02:00:00:02:00:03"},
-    4: {"name": "Garage", "mesh_id": 4, "mac": "02:00:00:02:00:04"},
+    1: {"name": "Ceiling light", "mesh_id": 1, "disabled": False, "mac": "02:00:00:02:00:01"},
+    2: {"name": "Kitchen", "mesh_id": 2, "disabled": False, "mac": "02:00:00:02:00:02"},
+    3: {"name": "Bedroom", "mesh_id": 3, "disabled": False, "mac": "02:00:00:02:00:03"},
+    4: {"name": "Garage", "mesh_id": 4, "disabled": False, "mac": "02:00:00:02:00:04"},
 }
 ble_links = [("proxy", 1, -56)]
 mesh_links = [(1, 2)]
@@ -60,15 +60,17 @@ generate_mesh_svg(adapters, devices, ble_links, mesh_links,
 
 | Argument | Contents |
 | --- | --- |
-| `adapters` | Dictionary keyed by stable adapter ID. Each value has `name` (str), `online` (bool), optional `mac` (str or None) and optional `type` (display text). |
-| `devices` | Dictionary keyed by stable device ID. Each value has `name` (str), `mesh_id` and optional `mac` (str or None). Includes gateway devices. |
+| `adapters` | Dictionary keyed by stable adapter ID. Each value has `name` (str), `online` (bool), `disabled` (bool), optional `mac` (str or None) and optional `type` (display text). |
+| `devices` | Dictionary keyed by stable device ID. Each value has `name` (str), `mesh_id`, `disabled` (bool) and optional `mac` (str or None). Includes gateway devices. |
 | `ble_links` | Tuples `(adapter_id, gateway_id, rssi)`; one per active gateway, with a known online adapter. RSSI is a value in dBm or `None` if unknown. |
 | `mesh_links` | Tuples `(gateway_id, device_id)` for confirmed logical reachability through active gateways, including alternative routes. |
 | `preferred` | Mapping of device IDs to current preferred gateway IDs. Routes must be present in `mesh_links` to mark a non-gateway device reachable. |
 | `last` | Mapping of device IDs to last confirmed gateway IDs, or `None` when no history exists. |
 | `labels` | Optional dictionary overriding English display text. |
 
-Use unique, hashable IDs (e.g. strings or integers, not `None`) within each dictionary. A gateway is identified by its BLE link, not by an extra role field. Adapter `type` is just a display string; the caller can supply `LOCAL BLUETOOTH ADAPTER`, `BLUETOOTH PROXY` or any other designation. Invalid BLE and mesh links raise `ValueError`.
+Starting with 1.2.0, include a Boolean `disabled` field in every adapter and device record. Use `False` for enabled or offline hardware. Missing or non-Boolean values raise `ValueError`.
+
+Use unique, hashable IDs (e.g. strings or integers, not `None`) within each dictionary. A gateway is identified by its BLE link, not by an extra role field. Adapter `type` is just a display string; the caller can supply `LOCAL BLUETOOTH ADAPTER`, `BLUETOOTH PROXY` or any other designation. Invalid BLE and mesh links raise `ValueError`. The generator ignores otherwise valid link references that are inactive because an adapter or device is disabled.
 
 The caller supplies snapshots of real data and retains route history. The generator does not discover devices, select gateways, measure RSSI or infer physical mesh hops. It is stateless and does not change the supplied dictionaries.
 
@@ -76,7 +78,9 @@ The caller supplies snapshots of real data and retains route history. The genera
 
 - Blue gateway: active BLE connection; this does not assert a fresh light status for the gateway itself.
 - Green light: a confirmed preferred gateway. Red light: no confirmed preferred gateway.
+- Set `disabled: True` on an adapter or light to show a striped **Disabled** card. Disabled adapters stay in the adapter column. Disabled lights appear below the divider, including lights previously used as gateways. Routes involving disabled nodes are omitted.
 - Red lights remain in their last gateway group while that gateway is active; otherwise they appear below the divider. Retain the last gateway ID even after disconnection. Initially it is `None`.
+- Cards below the divider are centered in rows of up to five, with 76 SVG units between neighbors.
 - Blue links show BLE connections with RSSI, or `RSSI: —` if unavailable. Dashed links show logical current (green) or historical (red) reachability, not physical hops.
 - Group borders and backgrounds interpolate from red through orange and yellow to green according to the reachable fraction of assigned lights. The gateway itself is excluded; empty groups have no enclosure.
 
@@ -103,6 +107,7 @@ All supported keys and English defaults:
 | `connected` | Connected |
 | `online` | Online |
 | `offline` | Offline |
+| `disabled` | Disabled |
 | `unknown` | Unknown |
 | `mesh_id` | Mesh ID |
 | `mac` | MAC |
@@ -167,11 +172,11 @@ From the repository root at the release commit, build the wheel and source archi
 ```sh
 python -m pip install build twine
 python -m build
-python -m twine check --strict dist/bluetooth_mesh_svg-1.1.0-py3-none-any.whl dist/bluetooth_mesh_svg-1.1.0.tar.gz
+python -m twine check --strict dist/bluetooth_mesh_svg-1.2.0-py3-none-any.whl dist/bluetooth_mesh_svg-1.2.0.tar.gz
 ```
 
 Create a GitHub release with a tag matching the version in `pyproject.toml`.
-For version 1.1.0, use `v1.1.0`. Attach the two 1.1.0 files checked above.
+For version 1.2.0, use `v1.2.0`. Attach the two 1.2.0 files checked above.
 For later releases, substitute the target version in both file names. The
 installation command above uses the wheel's direct download URL.
 

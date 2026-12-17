@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2138.0" height="1052.0" viewBox="-29.0 32.0 2138.0 1052.0" role="img" aria-label="Example Bluetooth mesh" data-select-hint="Tap or hover over a device" data-missing-routes="{count} connection(s) without a clear path">
+<defs><pattern id="mesh-disabled-stripes" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="13" height="13" fill="#222429"/><rect width="5" height="13" fill="#ffffff" opacity=".045"/></pattern></defs>
 <rect x="-29.0" y="32.0" width="2138.0" height="1052.0" rx="12" fill="#15191f"/>
 <style>svg[data-missing-routes] .node:focus{outline:none} svg[data-missing-routes] .node:focus-visible > rect{stroke-width:3}</style>
 <g font-family="Arial,sans-serif" text-anchor="middle">
@@ -7,20 +8,20 @@
 <rect class="region" data-group="d1" x="19.0" y="404.0" width="602.0" height="426" rx="26" fill="#d39958" fill-opacity=".055" stroke="#d39958" stroke-opacity=".8" stroke-width="1.7" stroke-dasharray="8 7"/>
 <rect class="region" data-group="d8" x="1459.0" y="104.0" width="602.0" height="560" rx="26" fill="#93b97b" fill-opacity=".055" stroke="#93b97b" stroke-opacity=".8" stroke-width="1.7" stroke-dasharray="8 7"/>
 <g class="edge" data-a="a0" data-b="d0" data-alt="0" data-label="-52 dBm" style="display:inline" pointer-events="none">
-<path d="M905.0 341.0 C751.0 341.0 868.04 226.0 597.0 226.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="344.4146679284604" stroke-dasharray="144.99262451387156 67.27863132488707 344.4146679284604" stroke-linecap="round"/>
-<text x="764.8060861124761" y="261.85780052850265" font-size="15" fill="#65a9e3" font-weight="400">-52 dBm</text>
+<path d="M905.0 284.0 C751.0 284.0 868.04 226.0 597.0 226.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="318.47620647858633" stroke-dasharray="115.48457924066524 91.53760951483007 318.47620647858633" stroke-linecap="round"/>
+<text x="755.8143932731363" y="244.00234970293042" font-size="15" fill="#65a9e3" font-weight="400">-52 dBm</text>
 </g>
 <g class="edge" data-a="a1" data-b="d1" data-alt="0" data-label="RSSI: —" style="display:inline" pointer-events="none">
-<path d="M905.0 455.0 C751.0 455.0 868.04 617.0 597.0 617.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="372.7314051174478" stroke-dasharray="164.67398284729947 47.8022281269557 372.7314051174478" stroke-linecap="round"/>
-<text x="771.5042950867473" y="572.2356028575595" font-size="15" fill="#65a9e3" font-weight="400">RSSI: —</text>
+<path d="M905.0 398.0 C751.0 398.0 868.04 617.0 597.0 617.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="412.16386028331493" stroke-dasharray="186.11920202782005 39.80038525634666 412.16386028331493" stroke-linecap="round"/>
+<text x="778.15328" y="544.912" font-size="15" fill="#65a9e3" font-weight="400">RSSI: —</text>
 </g>
 <g class="edge" data-a="a0" data-b="d8" data-alt="0" data-label="-59 dBm" style="display:inline" pointer-events="none">
-<path d="M1175.0 341.0 C1329.0 341.0 1211.96 384.0 1483.0 384.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="313.90380833841306" stroke-dasharray="107.08667802366976 99.64531142835496 313.90380833841306" stroke-linecap="round"/>
-<text x="1326.3680120279237" y="379.7708302298224" font-size="15" fill="#65a9e3" font-weight="400">-59 dBm</text>
+<path d="M1175.0 284.0 C1329.0 284.0 1211.96 384.0 1483.0 384.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="336.50783442504417" stroke-dasharray="139.78580351733453 80.73640507025272 336.50783442504417" stroke-linecap="round"/>
+<text x="1318.7056453996681" y="363.990363826577" font-size="15" fill="#65a9e3" font-weight="400">-59 dBm</text>
 </g>
 <g class="edge" data-a="a1" data-b="d9" data-alt="0" data-label="-67 dBm" style="display:inline" pointer-events="none">
-<path d="M1175.0 455.0 C1329.0 455.0 1211.96 751.0 1483.0 751.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="471.012483151594" stroke-dasharray="216.22906429076434 37.89523146594789 471.012483151594" stroke-linecap="round"/>
-<text x="1296.6818566429458" y="639.9994545332482" font-size="15" fill="#65a9e3" font-weight="400">-67 dBm</text>
+<path d="M1175.0 398.0 C1329.0 398.0 1211.96 751.0 1483.0 751.0" fill="none" stroke="#65a9e3" stroke-width="3" pathLength="517.3035480857152" stroke-dasharray="240.32100820399373 37.14395854041945 517.3035480857152" stroke-linecap="round"/>
+<text x="1294.5033678676311" y="611.1959785976333" font-size="15" fill="#65a9e3" font-weight="400">-67 dBm</text>
 </g>
 <g class="edge" data-a="d0" data-b="d2" data-alt="0" data-label="" style="display:inline" pointer-events="none">
 <path d="M373.0 226.0 C320.0 226.0 320.0 159.0 267.0 159.0" fill="none" stroke="#48bc98" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
@@ -53,25 +54,32 @@
 <path d="M373.0 617.0 C320.0 617.0 320.0 293.0 267.0 293.0" fill="none" stroke="#48bc98" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>
 </g>
 <g class="node" data-id="a0" data-key="a:&#x27;local&#x27;" tabindex="0" role="button" aria-label="Raspberry Pi · hci0" style="cursor:pointer"><title>Raspberry Pi · hci0</title>
-<rect x="905.0" y="296.0" width="270" height="90" rx="10" fill="#252b33" stroke="#8495a8" stroke-width="1.6"/>
-<text x="1040" y="314.0" font-size="10" fill="#a6b0bd" font-weight="400">LOCAL BLUETOOTH ADAPTER</text>
-<text x="1040" y="336.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Raspberry Pi · hci0</text>
-<text x="1040" y="355.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:01:00:01</text>
-<text x="1040" y="375.0" font-size="13" fill="#65a9e3" font-weight="400">Online</text>
+<rect x="905.0" y="239.0" width="270" height="90" rx="10" fill="#252b33" stroke="#8495a8" stroke-width="1.6"/>
+<text x="1040" y="257.0" font-size="10" fill="#a6b0bd" font-weight="400">LOCAL BLUETOOTH ADAPTER</text>
+<text x="1040" y="279.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Raspberry Pi · hci0</text>
+<text x="1040" y="298.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:01:00:01</text>
+<text x="1040" y="318.0" font-size="13" fill="#65a9e3" font-weight="400">Online</text>
 </g>
 <g class="node" data-id="a1" data-key="a:&#x27;proxy&#x27;" tabindex="0" role="button" aria-label="ESP32 Proxy" style="cursor:pointer"><title>ESP32 Proxy</title>
-<rect x="905.0" y="410.0" width="270" height="90" rx="10" fill="#252b33" stroke="#8495a8" stroke-width="1.6"/>
-<text x="1040" y="428.0" font-size="10" fill="#a6b0bd" font-weight="400">BLUETOOTH PROXY</text>
-<text x="1040" y="450.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">ESP32 Proxy</text>
-<text x="1040" y="469.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:01:00:02</text>
-<text x="1040" y="489.0" font-size="13" fill="#65a9e3" font-weight="400">Online</text>
+<rect x="905.0" y="353.0" width="270" height="90" rx="10" fill="#252b33" stroke="#8495a8" stroke-width="1.6"/>
+<text x="1040" y="371.0" font-size="10" fill="#a6b0bd" font-weight="400">BLUETOOTH PROXY</text>
+<text x="1040" y="393.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">ESP32 Proxy</text>
+<text x="1040" y="412.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:01:00:02</text>
+<text x="1040" y="432.0" font-size="13" fill="#65a9e3" font-weight="400">Online</text>
 </g>
-<g class="node" data-id="a2" data-key="a:&#x27;offline&#x27;" tabindex="0" role="button" aria-label="Spare proxy" style="cursor:pointer"><title>Spare proxy</title>
-<rect x="905.0" y="524.0" width="270" height="90" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
-<text x="1040" y="542.0" font-size="10" fill="#a6b0bd" font-weight="400">BLUETOOTH PROXY</text>
-<text x="1040" y="564.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Spare proxy</text>
-<text x="1040" y="583.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: Unknown</text>
-<text x="1040" y="603.0" font-size="13" fill="#bb656a" font-weight="400">Offline</text>
+<g class="node" data-id="a2" data-key="a:&#x27;disabled&#x27;" tabindex="0" role="button" aria-label="Workshop proxy" style="cursor:pointer"><title>Workshop proxy</title>
+<rect x="905.0" y="467.0" width="270" height="90" rx="10" fill="url(#mesh-disabled-stripes)" stroke="#62666e" stroke-width="1.6"/>
+<text x="1040" y="485.0" font-size="10" fill="#a6b0bd" font-weight="400">BLUETOOTH PROXY</text>
+<text x="1040" y="507.0" font-size="16" fill="#a9adb5" font-weight="600" class="device-name">Workshop proxy</text>
+<text x="1040" y="526.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:01:00:04</text>
+<text x="1040" y="546.0" font-size="13" fill="#989ca4" font-weight="400">Disabled</text>
+</g>
+<g class="node" data-id="a3" data-key="a:&#x27;offline&#x27;" tabindex="0" role="button" aria-label="Spare proxy" style="cursor:pointer"><title>Spare proxy</title>
+<rect x="905.0" y="581.0" width="270" height="90" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
+<text x="1040" y="599.0" font-size="10" fill="#a6b0bd" font-weight="400">BLUETOOTH PROXY</text>
+<text x="1040" y="621.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Spare proxy</text>
+<text x="1040" y="640.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: Unknown</text>
+<text x="1040" y="660.0" font-size="13" fill="#bb656a" font-weight="400">Offline</text>
 </g>
 <g class="node" data-id="d0" data-key="d:1" tabindex="0" role="button" aria-label="Ceiling light" style="cursor:pointer"><title>Ceiling light</title>
 <rect x="373.0" y="171.0" width="224" height="110" rx="10" fill="#18344b" stroke="#65a9e3" stroke-width="1.6"/>
@@ -178,11 +186,19 @@
 <text x="1595" y="795.0" font-size="13" fill="#65a9e3" font-weight="400">Connected</text>
 </g>
 <g class="node" data-id="d7" data-key="d:8" tabindex="0" role="button" aria-label="Garage" style="cursor:pointer"><title>Garage</title>
-<rect x="928.0" y="926.0" width="224" height="110" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
-<text x="1040.0" y="944.0" font-size="10" fill="#bb656a" font-weight="400">LIGHT</text>
-<text x="1040.0" y="966.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Garage</text>
-<text x="1040.0" y="986.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 8</text>
-<text x="1040.0" y="1005.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:08</text>
-<text x="1040.0" y="1025.0" font-size="13" fill="#bb656a" font-weight="400">Unreachable</text>
+<rect x="778.0" y="926.0" width="224" height="110" rx="10" fill="#392326" stroke="#bb656a" stroke-width="1.6"/>
+<text x="890.0" y="944.0" font-size="10" fill="#bb656a" font-weight="400">LIGHT</text>
+<text x="890.0" y="966.0" font-size="16" fill="#edf2f7" font-weight="600" class="device-name">Garage</text>
+<text x="890.0" y="986.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 8</text>
+<text x="890.0" y="1005.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:08</text>
+<text x="890.0" y="1025.0" font-size="13" fill="#bb656a" font-weight="400">Unreachable</text>
+</g>
+<g class="node" data-id="d14" data-key="d:15" tabindex="0" role="button" aria-label="Porch light" style="cursor:pointer"><title>Porch light</title>
+<rect x="1078.0" y="926.0" width="224" height="110" rx="10" fill="url(#mesh-disabled-stripes)" stroke="#62666e" stroke-width="1.6"/>
+<text x="1190.0" y="944.0" font-size="10" fill="#989ca4" font-weight="400">LIGHT</text>
+<text x="1190.0" y="966.0" font-size="16" fill="#a9adb5" font-weight="600" class="device-name">Porch light</text>
+<text x="1190.0" y="986.0" font-size="13" fill="#a6b0bd" font-weight="400">Mesh ID: 15</text>
+<text x="1190.0" y="1005.0" font-size="12" fill="#a6b0bd" font-weight="400">MAC: 02:00:00:02:00:0F</text>
+<text x="1190.0" y="1025.0" font-size="13" fill="#989ca4" font-weight="400">Disabled</text>
 </g>
 </g></svg>

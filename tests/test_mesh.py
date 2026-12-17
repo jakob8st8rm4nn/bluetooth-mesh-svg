@@ -6,6 +6,46 @@ from mesh_svg import generate_mesh_svg
 from geometry import samples, rect, overlap
 NS={'s':'http://www.w3.org/2000/svg'}
 class MeshTests(unittest.TestCase):
+ def test_disabled_nodes_are_striped_and_excluded_from_routes(self):
+  adapters = {
+   'active': {'name':'Active proxy', 'online':True, "disabled": False},
+   'disabled': {'name':'Disabled proxy', 'online':True, 'disabled':True},
+  }
+  devices = {
+   key: {'name': name, 'mesh_id': key, 'disabled': disabled}
+   for key, name, disabled in (
+    (1, 'Gateway', False), (2, 'Disabled lamp', True),
+    (3, 'Lamp behind disabled proxy', False), (4, 'Disabled gateway', True),
+    (5, 'Lamp behind disabled gateway', False),
+   )
+  }
+  root = ET.fromstring(generate_mesh_svg(
+   adapters, devices, [('active',1,-50),('disabled',3,-60),('active',4,-70)],
+   [(1,2),(4,5)], {2:1,5:4}, {2:1,5:4}, {'disabled':'Deaktiviert'},
+  ))
+  nodes = {node.get('aria-label'):node for node in root.findall('.//s:g[@class="node"]',NS)}
+  divider = float(root.find('.//s:line[@class="divider"]',NS).get('y1'))
+  edges = root.findall('.//s:g[@class="edge"]',NS)
+  self.assertEqual(len(edges), 1)
+  for name in ('Disabled proxy', 'Disabled lamp', 'Disabled gateway'):
+   node = nodes[name]
+   self.assertEqual(node.findall('s:text',NS)[-1].text, 'Deaktiviert')
+   self.assertEqual(node.find('s:rect',NS).get('fill'), 'url(#mesh-disabled-stripes)')
+  for name in ('Disabled lamp', 'Lamp behind disabled proxy', 'Disabled gateway',
+               'Lamp behind disabled gateway'):
+   self.assertGreater(float(nodes[name].find('s:rect',NS).get('y')), divider)
+
+ def test_disabled_flag_is_required_and_boolean(self):
+  for adapters, devices, kind in (
+   ({'proxy': {'name':'Proxy', 'online':False}}, {}, 'Adapter'),
+   ({}, {1: {'name':'Lamp', 'mesh_id':1}}, 'Device'),
+   ({'proxy': {'name':'Proxy', 'online':False, 'disabled':None}}, {}, 'Adapter'),
+   ({}, {1: {'name':'Lamp', 'mesh_id':1, 'disabled':0}}, 'Device'),
+  ):
+   with self.subTest(adapters=adapters, devices=devices):
+    with self.assertRaisesRegex(ValueError, rf"{kind} .* Boolean 'disabled' field"):
+     generate_mesh_svg(adapters, devices, [], [])
+
  def test_cases(self):
   for name,args in CASES.items():
    with self.subTest(case=name):
@@ -40,8 +80,8 @@ class MeshTests(unittest.TestCase):
         self.assertFalse(any(x-1<px<u+1 and y-1<py<v+1 for px,py in other),(name,a,b,'RSSI'))
         if ol:self.assertFalse(overlap(label,ol,2))
  def test_selection_keys(self):
-  adapters={1:{'name':'Adapter','online':False}, '1':{'name':'Other','online':False}}
-  devices={1:{'name':'Lamp','mesh_id':1}, '1':{'name':'Other lamp','mesh_id':2}}
+  adapters={1:{'name':'Adapter','online':False, "disabled": False}, '1':{'name':'Other','online':False, "disabled": False}}
+  devices={1:{'name':'Lamp','mesh_id':1, "disabled": False}, '1':{'name':'Other lamp','mesh_id':2, "disabled": False}}
   def keys(a,d):
    root=ET.fromstring(generate_mesh_svg(a,d,[],[]))
    return {n.get('aria-label'):n.get('data-key') for n in root.findall('.//s:g[@class="node"]',NS)}
@@ -98,7 +138,7 @@ class MeshTests(unittest.TestCase):
       xs=[(x,u) for _,x,y,u,_ in bottom if y==row]
       self.assertAlmostEqual((min(x for x,u in xs)+max(u for x,u in xs))/2,center)
      self.assertEqual(len(bottom),4)
- def test_bottom_row_side_margins(self):
+ def test_bottom_rows_are_centered_with_fixed_gap(self):
   # Cover a narrower row, a wider row, incomplete rows and singletons.
   for name,args in [('mixed',CASES['mixed']),('no_gateway',CASES['no_gateway'])]+[(str(n),example(n,2,0)) for n in (1,2,5,6,7,9,10,11)]+[('two_sides',example(12,2,4))]:
    if name=='two_sides':
@@ -109,13 +149,8 @@ class MeshTests(unittest.TestCase):
     lower=[rect(e) for e in root.findall('.//s:g[@class="node"]/s:rect',NS) if float(e.attrib['y'])>yy]
     for y in {b[1] for b in lower}:
      row=sorted(b for b in lower if b[1]==y)
-     if len(row)>1:
-      self.assertAlmostEqual(row[0][0]-vx,48)
-      self.assertAlmostEqual(vx+vw-row[-1][2],48)
-      gaps=[b[0]-a[2] for a,b in zip(row,row[1:])]
-      self.assertGreaterEqual(min(gaps),76-1e-8)
-      self.assertAlmostEqual(min(gaps),max(gaps))
-     else: self.assertAlmostEqual((row[0][0]+row[0][2])/2,vx+vw/2)
+     self.assertAlmostEqual((row[0][0]+row[-1][2])/2,vx+vw/2)
+     for a,b in zip(row,row[1:]): self.assertAlmostEqual(b[0]-a[2],76)
  def test_vertical_spacing(self):
   for name,args in CASES.items():
    with self.subTest(case=name):
