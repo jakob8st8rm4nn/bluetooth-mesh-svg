@@ -1,7 +1,9 @@
 """Dependency-free logical Bluetooth mesh SVG renderer (Python 3.10+)."""
 from html import escape
 from math import hypot
+import re
 from collections import defaultdict
+from collections.abc import Mapping
 
 BG, TEXT, MUTED = '#15191f', '#edf2f7', '#a6b0bd'
 BLUE, GREEN, RED, GRAY = '#65a9e3', '#48bc98', '#bb656a', '#8495a8'
@@ -43,6 +45,13 @@ def node_key(kind, key):
     return f"{kind}:{key!r}"
 
 
+def _card_color(value):
+    """Only literal hex colors; no external SVG paint references or markup."""
+    if not isinstance(value, str) or not re.fullmatch(r'#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})', value):
+        raise ValueError("Card colors must be #RGB or #RRGGBB")
+    return value
+
+
 def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, last=None, labels=None):
     """Return SVG. IDs are dict keys; BLE=(adapter,gateway,RSSI), mesh=(gateway,lamp).
 
@@ -54,6 +63,10 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
     have no routes, and disabled devices appear below the divider.
     Mesh edges describe logical observations, not physical hops.
     labels optionally overrides English display strings, including viewer hints.
+    An adapter or device may specify an appearance mapping with optional role,
+    status, fill, stroke, role_color and status_color overrides. These affect
+    only the card, never reachability, layout, routes or group colors. Disabled
+    nodes retain the disabled status and colors; their role may be customized.
     """
     labels = {**DEFAULT_LABELS, **(labels or {})}
     preferred, last = preferred or {}, last or {}
@@ -226,11 +239,26 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
             status = labels['disabled']
             fill, accent = 'url(#mesh-disabled-stripes)', '#989ca4'
         stroke = '#62666e' if disabled else GRAY if a and active else accent
+        appearance = n.get('appearance', {})
+        if not isinstance(appearance, Mapping):
+            raise ValueError(f"{typ}:{k!r}: appearance must be a mapping")
+        for field in ('role', 'status'):
+            if field in appearance and not isinstance(appearance[field], str):
+                raise ValueError(f"{typ}:{k!r}: appearance.{field} must be a string")
+        role = appearance.get('role', role)
+        role_color = MUTED if a else accent
+        status_color = accent
+        if not disabled and appearance:
+            status = appearance.get('status', status)
+            fill, stroke, role_color, status_color = (
+                _card_color(appearance[key]) if key in appearance else default
+                for key, default in (('fill', fill), ('stroke', stroke),
+                                     ('role_color', role_color), ('status_color', status_color)))
         selection_key = escape(node_key(typ, k), quote=True)
         out.append(f'<g class="node" data-id="{ident(key)}" data-key="{selection_key}" tabindex="0" role="button" aria-label="{escape(n["name"],quote=True)}" style="cursor:pointer"><title>{escape(n["name"])}</title>')
         top=yy-h/2
         out.append(f'<rect x="{x-w/2}" y="{top}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>')
-        txt(x,top+18,role,10,MUTED if a else accent,max_width=w-16)
+        txt(x,top+18,role,10,role_color,max_width=w-16)
         name=n['name']
         # Static SVG uses a conservative width estimate; the viewer refines it
         # with actual browser font metrics, without changing glyph proportions.
@@ -245,6 +273,6 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
                     shown=name[:i]+'…'; break
         txt(x,top+40,shown,16,'#a9adb5' if disabled else TEXT,True,extra=' class="device-name"')
         if not a: txt(x,top+60,labels['mesh_id']+': '+str(n['mesh_id']),13,MUTED,max_width=w-16)
-        txt(x,top+(59 if a else 79),labels['mac']+': '+(n.get('mac') or labels['unknown']),12,MUTED,max_width=w-16); txt(x,top+(79 if a else 99),status,13,accent,max_width=w-16); out.append('</g>')
+        txt(x,top+(59 if a else 79),labels['mac']+': '+(n.get('mac') or labels['unknown']),12,MUTED,max_width=w-16); txt(x,top+(79 if a else 99),status,13,status_color,max_width=w-16); out.append('</g>')
     out.append('</g></svg>'); return '\n'.join(out)
 

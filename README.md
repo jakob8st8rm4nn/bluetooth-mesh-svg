@@ -9,10 +9,10 @@ gateways, BLE adapters and availability-based grouping.*
 
 ## Installation
 
-Requires Python 3.10 or later. Once v1.3.0 is published, install its wheel directly from GitHub Releases:
+Requires Python 3.10 or later. Once v1.4.0 is published, install its wheel directly from GitHub Releases:
 
 ```sh
-python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.3.0/bluetooth_mesh_svg-1.3.0-py3-none-any.whl
+python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.4.0/bluetooth_mesh_svg-1.4.0-py3-none-any.whl
 ```
 
 To install from a checkout, run `python -m pip install -e .` in the repository root.
@@ -118,6 +118,30 @@ All supported keys and English defaults:
 
 Keep `{count}` in a custom `missing_routes` string to display the number of failed routes. Adapter `type` overrides the `adapter` default. Device names are never stretched or squeezed. Long names are shortened in static SVGs using a width estimate; the interactive viewer measures the actual font and displays as much of the original name as fits. Tooltips always show the complete device name. Other long labels may be fitted to the available space.
 
+### Optional per-card appearance
+
+An adapter or device may include an `appearance` mapping. All fields are
+optional, and omitting it preserves the standard appearance. A non-mapping
+`appearance` or a non-string `role` or `status` raises `ValueError`, including
+on disabled cards.
+
+```python
+devices[4]["appearance"] = {
+    "role": "SENSOR",
+    "status": "Seen nearby",
+    "fill": "#18344b",
+    "stroke": "#65a9e3",
+    "role_color": "#65a9e3",
+    "status_color": "#65a9e3",
+}
+```
+
+`role` and `status` are display text; colors are literal `#RGB` or
+`#RRGGBB` values. A disabled node retains its striped fill, disabled status
+and colors, but may customize its role. Overrides never alter routing,
+availability, grouping, layout or selection keys. The caller chooses the
+meaning of these labels and colors; the library has no device-vendor rules.
+
 ## Interactive viewer
 
 `viewer_javascript()` returns the bundled JavaScript as a string. Place the SVG inline in your HTML (not in an `<img>` element) and load the script. For example, continuing the Quick start:
@@ -167,7 +191,7 @@ Changing the highlight clears any pinned node selection.
 
 ```sh
 python -m pip install -e .
-python -m unittest discover -s tests -p test_mesh.py -v
+python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
 With Node.js installed, run the viewer contract test locally:
@@ -195,11 +219,11 @@ From the repository root at the release commit, build the wheel and source archi
 ```sh
 python -m pip install build twine
 python -m build
-python -m twine check --strict dist/bluetooth_mesh_svg-1.3.0-py3-none-any.whl dist/bluetooth_mesh_svg-1.3.0.tar.gz
+python -m twine check --strict dist/bluetooth_mesh_svg-1.4.0-py3-none-any.whl dist/bluetooth_mesh_svg-1.4.0.tar.gz
 ```
 
 Create a GitHub release with a tag matching the version in `pyproject.toml`.
-For this release, use `v1.3.0` and attach the wheel and source archive checked above.
+For this release, use `v1.4.0` and attach the wheel and source archive checked above.
 For later releases, update the version in the file names and installation URL.
 
 ## License

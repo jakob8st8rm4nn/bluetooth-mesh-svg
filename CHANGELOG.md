@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.4.0]
+
+- Add optional, vendor-neutral per-card role, status and color overrides. Preserve topology, selection and disabled styling.
+
 ## [1.3.0]
 
 - Expose the Python helper `node_key()` for existing stable selection keys and add `viewer.highlightKeys()` to highlight any set of devices, adapters or proxies. A mesh group picker can pass the keys of the selected group's members.
