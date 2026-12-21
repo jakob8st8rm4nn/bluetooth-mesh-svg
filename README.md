@@ -9,10 +9,10 @@ gateways, BLE adapters and availability-based grouping.*
 
 ## Installation
 
-Requires Python 3.10 or later. Install the wheel directly from GitHub Releases:
+Requires Python 3.10 or later. Once v1.3.0 is published, install its wheel directly from GitHub Releases:
 
 ```sh
-python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.2.0/bluetooth_mesh_svg-1.2.0-py3-none-any.whl
+python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.3.0/bluetooth_mesh_svg-1.3.0-py3-none-any.whl
 ```
 
 To install from a checkout, run `python -m pip install -e .` in the repository root.
@@ -140,17 +140,40 @@ Path("mesh.html").write_text(html, encoding="utf-8")
 - `viewer.focus(id)` highlights a node using its current SVG `data-id`. It leaves the pinned selection unchanged. These IDs can change between snapshots.
 - `viewer.selectedKey` returns the pinned selection key, or `null` if nothing is pinned. Hover leaves this value unchanged.
 - `viewer.selectKey(key)` pins and highlights the node with that key. Use `null` to clear the selection. A key missing from the snapshot also clears the selection.
-- `viewer.reset()` clears the pin and restores the unhighlighted diagram.
+- `viewer.reset()` clears the pin and returns to the current group view (or the full diagram if no group is selected).
 
 To preserve a pin across snapshots, save `viewer.selectedKey` before replacing the SVG, then pass the saved key to `selectKey()` on the new viewer. Selection keys distinguish adapters from devices and are stable for string and integer IDs. Other hashable IDs require a stable and unique Python `repr()` within their adapter or device dictionary.
 
 The layout and collision avoidance are heuristic, not a guarantee of shortest paths or collision-free results for every network. A route without a clear path is reported in the info element. Dense layouts may still contain overlapping lines or RSSI labels.
+
+### Highlight selected nodes
+
+Call `viewer.highlightKeys(keys)` with the keys of the nodes to highlight.
+Use `node_key("d", device_key)` for a device or `node_key("a", adapter_key)`
+for a Bluetooth adapter or proxy. The viewer dims all other nodes, primary
+connections and physical gateway regions while keeping the layout, paths and
+RSSI labels in place.
+
+For example, when a user selects a mesh group, the application can pass the
+keys of the group's members. Choosing “All groups” can call
+`viewer.highlightKeys(null)` to clear the highlight. An empty array dims
+every node. Applying the same set again has no effect.
+
+Hovering over or selecting a node temporarily shows its connections,
+including alternative routes. Clearing node focus restores the highlight.
+Changing the highlight clears any pinned node selection.
 
 ## Development and release
 
 ```sh
 python -m pip install -e .
 python -m unittest discover -s tests -p test_mesh.py -v
+```
+
+With Node.js installed, run the viewer contract test locally:
+
+```sh
+node tests/test_groups.cjs
 ```
 
 Browser tests require Playwright and Chromium (development only):
@@ -172,13 +195,12 @@ From the repository root at the release commit, build the wheel and source archi
 ```sh
 python -m pip install build twine
 python -m build
-python -m twine check --strict dist/bluetooth_mesh_svg-1.2.0-py3-none-any.whl dist/bluetooth_mesh_svg-1.2.0.tar.gz
+python -m twine check --strict dist/bluetooth_mesh_svg-1.3.0-py3-none-any.whl dist/bluetooth_mesh_svg-1.3.0.tar.gz
 ```
 
 Create a GitHub release with a tag matching the version in `pyproject.toml`.
-For version 1.2.0, use `v1.2.0`. Attach the two 1.2.0 files checked above.
-For later releases, substitute the target version in both file names. The
-installation command above uses the wheel's direct download URL.
+For this release, use `v1.3.0` and attach the wheel and source archive checked above.
+For later releases, update the version in the file names and installation URL.
 
 ## License
 

@@ -36,6 +36,13 @@ def _group_color(online, total):
     return '#' + ''.join(f'{int(int(a[k:k+2],16)*(1-f) + int(b[k:k+2],16)*f + .5):02x}' for k in (1,3,5))
 
 
+def node_key(kind, key):
+    """Stable viewer key for an adapter ('a') or device ('d') input key."""
+    if kind not in ('a', 'd'):
+        raise ValueError("Invalid node kind")
+    return f"{kind}:{key!r}"
+
+
 def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, last=None, labels=None):
     """Return SVG. IDs are dict keys; BLE=(adapter,gateway,RSSI), mesh=(gateway,lamp).
 
@@ -219,7 +226,7 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
             status = labels['disabled']
             fill, accent = 'url(#mesh-disabled-stripes)', '#989ca4'
         stroke = '#62666e' if disabled else GRAY if a and active else accent
-        selection_key = escape(f"{typ}:{k!r}", quote=True)
+        selection_key = escape(node_key(typ, k), quote=True)
         out.append(f'<g class="node" data-id="{ident(key)}" data-key="{selection_key}" tabindex="0" role="button" aria-label="{escape(n["name"],quote=True)}" style="cursor:pointer"><title>{escape(n["name"])}</title>')
         top=yy-h/2
         out.append(f'<rect x="{x-w/2}" y="{top}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>')

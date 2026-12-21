@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0]
+
+- Expose the Python helper `node_key()` for existing stable selection keys and add `viewer.highlightKeys()` to highlight any set of devices, adapters or proxies. A mesh group picker can pass the keys of the selected group's members.
+- Dim other nodes, primary connections and physical gateway regions while keeping the diagram in place. Node focus still shows its connections, and changing the highlighted set clears pinned focus.
+- Skip unchanged selections and highlight sets. Highlight changes reuse the existing paths, RSSI labels and viewBox.
+
 ## [1.2.0]
 
 - **Breaking:** Every adapter and device record now requires an explicit Boolean `disabled` field.

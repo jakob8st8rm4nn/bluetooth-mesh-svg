@@ -1,5 +1,5 @@
 from importlib.resources import files
-from .generator import generate_mesh_svg
+from .generator import generate_mesh_svg, node_key
 
 
 def viewer_javascript():

@@ -50,6 +50,38 @@ def main():
             }''')
             print(case, result, flush=True)
             assert not any(result[k] for k in ('bad','missing','labels','labelMissing','labelOverlap','otherBLE','otherMesh'))
+        # Logical groups do not change the physical topology or label placement.
+        load(page, generate_mesh_svg(*CASES['mixed']))
+        result = page.evaluate("""() => {
+          const nodes=[...svg.querySelectorAll('.node')], edges=[...svg.querySelectorAll('.edge')];
+          const regions=[...svg.querySelectorAll('.region')];
+          const key=id=>nodes.find(n=>n.dataset.id===id).dataset.key;
+          const emphasized=()=>nodes.filter(n=>n.style.opacity==='1').map(n=>n.dataset.id).sort();
+          const topology=()=>JSON.stringify([svg.getAttribute('viewBox'),
+            ...edges.filter(e=>e.dataset.alt==='0').map(e=>[e.style.display,e.innerHTML])]);
+          const baseline=topology();
+          const dimmed=()=>edges.every(e=>Number(e.style.opacity)===0.12) &&
+            regions.every(r=>Number(r.style.opacity)===0.15);
+          // d0 is the physical gateway for d2. They may also be logical group members.
+          viewer.highlightKeys([key('d0'),key('d2')]);
+          const both=emphasized().join(',')==='d0,d2' && dimmed() && topology()===baseline;
+          viewer.highlightKeys([key('d2')]);
+          const single=emphasized().join(',')==='d2' && dimmed() && topology()===baseline;
+          // Even a node that is not a group member retains normal route focus.
+          viewer.selectKey(key('d3'));
+          const focus=viewer.selectedKey===key('d3') && emphasized().includes('d0') &&
+            emphasized().includes('a0') && edges.every(e=>e.style.opacity==='1');
+          viewer.reset();
+          const restored=emphasized().join(',')==='d2' && dimmed() && topology()===baseline;
+          viewer.highlightKeys([]);
+          const empty=emphasized().length===0 && dimmed() && topology()===baseline;
+          viewer.highlightKeys(null);
+          const cleared=emphasized().length===nodes.length && topology()===baseline &&
+            edges.every(e=>e.style.opacity==='1') && regions.every(r=>r.style.opacity==='1');
+          return {both,single,focus,restored,empty,cleared};
+        }""")
+        assert all(result.values()), result
+        print('Logical group opacity, unchanged geometry and independent device focus: OK', flush=True)
         # Verify both caller-provided translations and the default viewer strings.
         load(page, generate_mesh_svg(*CASES['mixed']))
         assert page.locator('#info').inner_text() == 'Tap or hover over a device'
