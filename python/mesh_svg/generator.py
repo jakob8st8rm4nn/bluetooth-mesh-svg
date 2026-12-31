@@ -262,8 +262,12 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
             # Interrupt only this stroke, preserving round caps at the label gap.
             inside=[j for j,(u,v) in enumerate(pts) if abs(x-u)<=47 and abs(y-v)<=16]
             start=lengths[max(0,inside[0]-1)]; end=lengths[min(len(pts)-1,inside[-1]+1)]
-            out[path_index]=out[path_index].replace('stroke-dasharray="none"',f'pathLength="{lengths[-1]}" stroke-dasharray="{start} {end-start} {lengths[-1]}"')
-            label_positions.append((x,y)); txt(x,y+5,label,15,BLUE,max_width=86,extra=' class="rssi-label"')
+            # Keep SVG output stable across Python versions with different float summation.
+            total = f'{lengths[-1]:.6f}'
+            gap = f'pathLength="{total}" stroke-dasharray="{start:.6f} {end-start:.6f} {total}"'
+            out[path_index] = out[path_index].replace('stroke-dasharray="none"', gap)
+            label_positions.append((x,y))
+            txt(round(x, 6), round(y+5, 6), label, 15, BLUE, max_width=86, extra=' class="rssi-label"')
         out.append('</g>')
     for key,(x,yy,w,h) in pos.items():
         typ,k=key; a=typ=='a'; g=not a and k in source; n=adapters[k] if a else devices[k]

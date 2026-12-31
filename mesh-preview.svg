@@ -8,20 +8,20 @@
 <rect class="region" data-group="d1" x="19.0" y="552.0" width="834.0" height="648" rx="26" fill="#d39958" fill-opacity=".055" stroke="#d39958" stroke-opacity=".8" stroke-width="1.7" stroke-dasharray="8 7"/>
 <rect class="region" data-group="d8" x="1761.0" y="104.0" width="834.0" height="856" rx="26" fill="#93b97b" fill-opacity=".055" stroke="#93b97b" stroke-opacity=".8" stroke-width="1.7" stroke-dasharray="8 7"/>
 <g class="edge" data-a="a0" data-b="d0" data-alt="0" data-label="-52 dBm" style="display:inline" pointer-events="none">
-<path d="M1137.0 361.0 C983.0 361.0 1100.04 300.0 829.0 300.0" fill="none" stroke="#65a9e3" stroke-width="3.2" pathLength="319.52378853540836" stroke-dasharray="117.91932818555733 90.13378008301487 319.52378853540836" stroke-linecap="round"/>
-<text x="987.8143932731363" y="318.67488503239235" font-size="15" fill="#65a9e3" font-weight="400" class="rssi-label">-52 dBm</text>
+<path d="M1137.0 361.0 C983.0 361.0 1100.04 300.0 829.0 300.0" fill="none" stroke="#65a9e3" stroke-width="3.2" pathLength="319.523789" stroke-dasharray="117.919328 90.133780 319.523789" stroke-linecap="round"/>
+<text x="987.814393" y="318.674885" font-size="15" fill="#65a9e3" font-weight="400" class="rssi-label">-52 dBm</text>
 </g>
 <g class="edge" data-a="a1" data-b="d1" data-alt="0" data-label="RSSI: —" style="display:inline" pointer-events="none">
-<path d="M1137.0 547.0 C983.0 547.0 1100.04 876.0 829.0 876.0" fill="none" stroke="#65a9e3" stroke-width="3.2" pathLength="497.5858924785776" stroke-dasharray="230.27136664611365 35.811323635377875 497.5858924785776" stroke-linecap="round"/>
-<text x="1016.8830124613365" y="747.7690601559954" font-size="15" fill="#65a9e3" font-weight="400" class="rssi-label">RSSI: —</text>
+<path d="M1137.0 547.0 C983.0 547.0 1100.04 876.0 829.0 876.0" fill="none" stroke="#65a9e3" stroke-width="3.2" pathLength="497.585892" stroke-dasharray="230.271367 35.811324 497.585892" stroke-linecap="round"/>
+<text x="1016.883012" y="747.76906" font-size="15" fill="#65a9e3" font-weight="400" class="rssi-label">RSSI: —</text>
 </g>
 <g class="edge" data-a="a0" data-b="d8" data-alt="0" data-label="-59 dBm" style="display:inline" pointer-events="none">
-<path d="M1477.0 361.0 C1631.0 361.0 1513.96 532.0 1785.0 532.0" fill="none" stroke="#65a9e3" stroke-width="3.2" pathLength="378.6445313285104" stroke-dasharray="168.4799252839275 45.10865296951914 378.6445313285104" stroke-linecap="round"/>
-<text x="1609.1722678695426" y="483.0369439588177" font-size="15" fill="#65a9e3" font-weight="400" class="rssi-label">-59 dBm</text>
+<path d="M1477.0 361.0 C1631.0 361.0 1513.96 532.0 1785.0 532.0" fill="none" stroke="#65a9e3" stroke-width="3.2" pathLength="378.644531" stroke-dasharray="168.479925 45.108653 378.644531" stroke-linecap="round"/>
+<text x="1609.172268" y="483.036944" font-size="15" fill="#65a9e3" font-weight="400" class="rssi-label">-59 dBm</text>
 </g>
 <g class="edge" data-a="a1" data-b="d9" data-alt="0" data-label="-67 dBm" style="display:inline" pointer-events="none">
-<path d="M1477.0 547.0 C1631.0 547.0 1513.96 1084.0 1785.0 1084.0" fill="none" stroke="#65a9e3" stroke-width="3.2" pathLength="676.0748931993649" stroke-dasharray="320.646758076075 35.17278990849246 676.0748931993649" stroke-linecap="round"/>
-<text x="1592.4267998872642" y="848.9547251415567" font-size="15" fill="#65a9e3" font-weight="400" class="rssi-label">-67 dBm</text>
+<path d="M1477.0 547.0 C1631.0 547.0 1513.96 1084.0 1785.0 1084.0" fill="none" stroke="#65a9e3" stroke-width="3.2" pathLength="676.074893" stroke-dasharray="320.646758 35.172790 676.074893" stroke-linecap="round"/>
+<text x="1592.4268" y="848.954725" font-size="15" fill="#65a9e3" font-weight="400" class="rssi-label">-67 dBm</text>
 </g>
 <g class="edge" data-a="d0" data-b="d2" data-alt="0" data-label="" style="display:inline" pointer-events="none">
 <path d="M489.0 300.0 C436.0 300.0 436.0 196.0 383.0 196.0" fill="none" stroke="#48bc98" stroke-width="3.2" stroke-dasharray="8 7" stroke-linecap="round"/>
