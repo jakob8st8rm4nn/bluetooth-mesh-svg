@@ -8,6 +8,7 @@
 - Draw BLE and dashed mesh connections at a common width of 3.2 SVG units. Preserve the 76-unit spacing and centered rows below the network separator.
 - Mark pinned nodes with a 10% tint in the card border color and a 2.4-unit border. Keep hover and group highlighting independent of the pinned selection.
 - Expose the mounted SVG as a group of keyboard-accessible buttons with `aria-pressed` for pinned nodes. Keep the image role for static SVGs.
+- Serialize sampled BLE path lengths and RSSI label coordinates at six-decimal precision to keep the generated README preview reproducible across supported Python versions, without changing its layout.
 - Update the example diagram and interactive explorer. Test preview generation, card geometry, theme overrides and selection.
 
 ## [1.4.0]

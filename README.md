@@ -1,6 +1,6 @@
 # Bluetooth Mesh SVG
 
-Bluetooth Mesh SVG **1.5.0** is a dependency-free Python library for visualizing logical Bluetooth mesh networks. It renders caller-supplied reachability data as SVG. The optional JavaScript viewer lets users select devices, inspect alternative routes and highlight groups. The library works independently of Home Assistant and device vendors.
+Bluetooth Mesh SVG **1.5.0** is a dependency-free Python library for visualizing logical Bluetooth mesh networks. It renders caller-supplied reachability data as SVG. The optional JavaScript viewer lets users select devices, inspect alternative routes and highlight groups. The library works independently of Home Assistant and device vendors. It does not implement the Bluetooth Mesh protocol.
 
 ![Bluetooth mesh visualization example](mesh-preview.svg)
 
@@ -9,13 +9,19 @@ gateways, BLE adapters and availability-based grouping.*
 
 ## Installation
 
-Requires Python 3.10 or later. Install the 1.5.0 wheel from GitHub Releases.
+Requires Python 3.10 or later. From a repository checkout, install the library in the repository root:
+
+```sh
+python -m pip install .
+```
+
+Once the v1.5.0 GitHub release is published, the release wheel can also be installed directly:
 
 ```sh
 python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.5.0/bluetooth_mesh_svg-1.5.0-py3-none-any.whl
 ```
 
-To install from a checkout, run `python -m pip install -e .` in the repository root.
+For development, use `python -m pip install -e .` instead.
 
 ## Quick start
 
@@ -92,8 +98,7 @@ Cards use neutral surfaces and status-colored borders and dots. Disabled cards r
 
 #### Theme properties
 
-Pass a theme using CSS on the
-inline SVG or an ancestor. For a standalone SVG or renderers without CSS
+Pass a theme using CSS custom properties on the inline SVG or an ancestor. For a standalone SVG or renderers without CSS
 custom-property support, the presentation attributes supply the dark palette.
 
 | CSS custom property | Default | Purpose |
@@ -236,7 +241,7 @@ The layout and collision avoidance are heuristic, not a guarantee of shortest pa
 Call `viewer.highlightKeys(keys)` with the keys of the nodes to highlight.
 Use `node_key("d", device_key)` for a device or `node_key("a", adapter_key)`
 for a Bluetooth adapter or proxy. The viewer dims all other nodes, primary
-connections and physical gateway regions while keeping the layout, paths and
+connections and logical gateway regions while keeping the layout, paths and
 RSSI labels in place.
 
 For example, when a user selects a mesh group, the application can pass the
@@ -275,7 +280,7 @@ GitHub Actions runs tests on Python 3.10 and 3.13 and browser tests on 3.13.
 
 ### GitHub release
 
-From the repository root at the release commit, set the intended version in `pyproject.toml`, update the changelog and installation example, regenerate the README SVG and run all tests. Start with an empty `dist/` directory, then build the wheel and source archive and check their metadata:
+From the repository root at the release commit, set the intended version in `pyproject.toml`, update the changelog and installation example, regenerate the README SVG and run all tests. Commit the source files, including `mesh-preview.svg`, but not `examples/explorer.html`, `build/` or `dist/`. Start with an empty `dist/` directory, then build the wheel and source archive and check their metadata:
 
 ```sh
 python -m pip install build twine
@@ -283,7 +288,7 @@ python -m build
 python -m twine check --strict dist/*
 ```
 
-Create a GitHub release with a tag matching the version in `pyproject.toml`.
+After the release commit passes CI, create a GitHub release with a tag matching the version in `pyproject.toml`.
 Use the tag `v1.5.0` for version `1.5.0`. Attach the checked wheel and source archive. Mark development builds as prereleases and use their exact version in the tag.
 
 ## License
