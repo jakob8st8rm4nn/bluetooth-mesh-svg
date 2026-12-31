@@ -1,6 +1,6 @@
 # Bluetooth Mesh SVG
 
-A dependency-free Python library for visualizing logical Bluetooth mesh networks as SVG, with an optional interactive JavaScript viewer. It works independently of Home Assistant and any device vendor. It visualizes caller-supplied logical reachability; it does not implement the Bluetooth Mesh protocol.
+Bluetooth Mesh SVG **1.5.0** is a dependency-free Python library for visualizing logical Bluetooth mesh networks. It renders caller-supplied reachability data as SVG. The optional JavaScript viewer lets users select devices, inspect alternative routes and highlight groups. The library works independently of Home Assistant and device vendors.
 
 ![Bluetooth mesh visualization example](mesh-preview.svg)
 
@@ -9,10 +9,10 @@ gateways, BLE adapters and availability-based grouping.*
 
 ## Installation
 
-Requires Python 3.10 or later. Once v1.4.0 is published, install its wheel directly from GitHub Releases:
+Requires Python 3.10 or later. Install the 1.5.0 wheel from GitHub Releases.
 
 ```sh
-python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.4.0/bluetooth_mesh_svg-1.4.0-py3-none-any.whl
+python -m pip install https://github.com/jakob8st8rm4nn/bluetooth-mesh-svg/releases/download/v1.5.0/bluetooth_mesh_svg-1.5.0-py3-none-any.whl
 ```
 
 To install from a checkout, run `python -m pip install -e .` in the repository root.
@@ -49,7 +49,7 @@ python examples/demo.py
 ```
 
 The command regenerates the README preview and the interactive explorer from
-synthetic data. Both files work locally without hardware or a server. Select Hallway in the explorer to see an alternative route.
+synthetic data. Both files work locally without hardware or a server. Open `examples/explorer.html` in a browser and select Hallway to see an alternative route. The explorer is generated locally and is not tracked by Git; the README SVG is tracked and checked against the generator by the regression tests.
 
 ## Python API
 
@@ -72,17 +72,78 @@ Starting with 1.2.0, include a Boolean `disabled` field in every adapter and dev
 
 Use unique, hashable IDs (e.g. strings or integers, not `None`) within each dictionary. A gateway is identified by its BLE link, not by an extra role field. Adapter `type` is just a display string; the caller can supply `LOCAL BLUETOOTH ADAPTER`, `BLUETOOTH PROXY` or any other designation. Invalid BLE and mesh links raise `ValueError`. The generator ignores otherwise valid link references that are inactive because an adapter or device is disabled.
 
-The caller supplies snapshots of real data and retains route history. The generator does not discover devices, select gateways, measure RSSI or infer physical mesh hops. It is stateless and does not change the supplied dictionaries.
+The caller supplies network snapshots and retains route history. The generator does not discover devices, select gateways, measure RSSI or infer physical mesh hops. It is stateless and does not change the supplied dictionaries.
 
 ### Diagram semantics
 
-- Blue gateway: active BLE connection; this does not assert a fresh light status for the gateway itself.
-- Green light: a confirmed preferred gateway. Red light: no confirmed preferred gateway.
+- Neutral card surfaces with status-colored borders and dots: blue for an active gateway, green for reachable lights and red for unreachable lights. Blue gateway: active BLE connection; this does not assert a fresh light status for the gateway itself.
+- Green border on a light: a confirmed preferred gateway. Red border: no confirmed preferred gateway.
 - Set `disabled: True` on an adapter or light to show a striped **Disabled** card. Disabled adapters stay in the adapter column. Disabled lights appear below the divider, including lights previously used as gateways. Routes involving disabled nodes are omitted.
 - Red lights remain in their last gateway group while that gateway is active; otherwise they appear below the divider. Retain the last gateway ID even after disconnection. Initially it is `None`.
 - Cards below the divider are centered in rows of up to five, with 76 SVG units between neighbors.
-- Blue links show BLE connections with RSSI, or `RSSI: —` if unavailable. Dashed links show logical current (green) or historical (red) reachability, not physical hops.
+- Blue links show BLE connections with RSSI, or `RSSI: —` if unavailable (3.2 SVG units wide). Dashed links show logical current (green) or historical (red) reachability (3.2 SVG units wide), not physical hops.
 - Group borders and backgrounds interpolate from red through orange and yellow to green according to the reachable fraction of assigned lights. The gateway itself is excluded; empty groups have no enclosure.
+
+### Card styling
+
+Mesh device cards measure 340 × 184 SVG units and adapter cards measure 340 × 162. Each header contains a 24-unit MDI symbol in a 40-unit tile and an 18-unit title. The first metadata baseline sits 30 units below the header divider. Metadata rows use 22-unit baseline spacing, with separate labels and values for the mesh ID and MAC address. The status baseline sits 24 units above the bottom edge.
+
+Cards use neutral surfaces and status-colored borders and dots. Disabled cards retain their stripe pattern. The renderer adjusts column centers to preserve the space for connections between cards.
+
+#### Theme properties
+
+Pass a theme using CSS on the
+inline SVG or an ancestor. For a standalone SVG or renderers without CSS
+custom-property support, the presentation attributes supply the dark palette.
+
+| CSS custom property | Default | Purpose |
+| --- | --- | --- |
+| `--mesh-svg-background` | `#121212` | Diagram background |
+| `--mesh-svg-card` | `#1c1c1c` | Neutral card surfaces |
+| `--mesh-svg-text` | `#e1e1e1` | Names and metadata values |
+| `--mesh-svg-secondary-text` | `#a2a2a2` | Roles, metadata labels and muted text |
+| `--mesh-svg-primary` | `#039ac4` | Icon symbols and icon tile tint |
+| `--mesh-svg-divider` | `#373737` | Card dividers; when supplied, also the network separator |
+| `--mesh-svg-blue-text` | `#65a9e3` | Connected/online status text and BLE RSSI labels |
+| `--mesh-svg-green-text` | `#48bc98` | Reachable status text |
+| `--mesh-svg-red-text` | `#bb656a` | Offline/unreachable status text |
+| `--mesh-svg-disabled-text` | `#989ca4` | Disabled status text |
+
+Example host stylesheet for an inline SVG:
+
+```css
+.mesh-container {
+  --mesh-svg-background: #f5f5f5;
+  --mesh-svg-card: #ffffff;
+  --mesh-svg-text: #212121;
+  --mesh-svg-secondary-text: #616161;
+  --mesh-svg-primary: #006d86;
+  --mesh-svg-divider: #dedede;
+  --mesh-svg-blue-text: #195b92;
+  --mesh-svg-green-text: #186c52;
+  --mesh-svg-red-text: #9e343e;
+  --mesh-svg-disabled-text: #616161;
+}
+```
+
+The disabled pattern keeps its standalone base of `#222429` and subtle white
+stripes; when a host supplies the card and text colors, it uses those instead.
+Disabled names and metadata values have a muted fallback of `#a9adb5`. The
+network separator defaults to its existing gray. The four semantic text
+properties let light and dark themes keep status and RSSI labels readable
+without changing the original status dots, borders, group colors or routes.
+The default dark palette uses the original red (`#bb656a`) consistently for
+status text, status dots, card borders, red routes and the red endpoint of
+the group color gradient. Its text contrast on the default card is about
+4.21:1; hosts can optionally adjust text contrast through the theme properties.
+Explicit per-card color overrides take precedence over the theme.
+When overriding a card fill or status color, the caller is responsible for
+contrast. The light theme above is an example, not an automatic theme switch. A host such as
+Home Assistant can map its own theme variables to these properties in its own
+stylesheet; no host-specific names are used by the library. An SVG loaded
+as a separate image does not inherit properties from the embedding page.
+
+Each adapter or device may specify an optional `icon`: `mdi:lightbulb`, `mdi:bluetooth`, `mdi:remote` or `mdi:motion-sensor`. Adapters default to bluetooth; devices default to lightbulb. Icons are embedded as SVG paths, not fetched at runtime. Unsupported names raise ValueError. MDI icons are provided by Pictogrammers under Apache-2.0; see LICENSE-MDI and LICENSE-APACHE-2.0.
 
 ## Display labels
 
@@ -99,9 +160,9 @@ All supported keys and English defaults:
 
 | Key | Default |
 | --- | --- |
-| `lamp` | LIGHT |
-| `gateway` | GATEWAY |
-| `adapter` | BLUETOOTH ADAPTER |
+| `lamp` | Light |
+| `gateway` | Gateway |
+| `adapter` | Bluetooth adapter |
 | `reachable` | Reachable |
 | `unreachable` | Unreachable |
 | `connected` | Connected |
@@ -116,7 +177,7 @@ All supported keys and English defaults:
 | `select_hint` | Tap or hover over a device |
 | `missing_routes` | {count} connection(s) without a clear path |
 
-Keep `{count}` in a custom `missing_routes` string to display the number of failed routes. Adapter `type` overrides the `adapter` default. Device names are never stretched or squeezed. Long names are shortened in static SVGs using a width estimate; the interactive viewer measures the actual font and displays as much of the original name as fits. Tooltips always show the complete device name. Other long labels may be fitted to the available space.
+Keep `{count}` in a custom `missing_routes` string to display the number of failed routes. Adapter `type` overrides the `adapter` default. Device names are never stretched or squeezed. Long names are shortened in static SVGs using a width estimate; the interactive viewer measures the actual font and displays as much of the original name as fits. Tooltips always show the complete device name. Other long card labels and metadata may be shortened with an ellipsis using a width estimate; RSSI labels may be fitted to the available space.
 
 ### Optional per-card appearance
 
@@ -159,7 +220,7 @@ mountMesh(document.querySelector('svg'), document.getElementById('info'));
 Path("mesh.html").write_text(html, encoding="utf-8")
 ```
 
-`mountMesh(svg, info)` initializes one SVG and returns a viewer with `focus(id)`, `reset()` and `originalView`. It handles hover, click and keyboard selection, highlighting related devices and showing alternative links. The info element displays the selected device name, or the selection hint when nothing is selected, and any routing warnings. Zoom and pan are host UI features (see `examples/demo.py`). All viewer labels travel with the SVG.
+`mountMesh(svg, info)` initializes one SVG and returns a viewer with `focus(id)`, `reset()` and `originalView`. It handles hover, click and keyboard selection, highlighting related devices and showing alternative links. A subtle 10% fill overlay in the card’s existing border color and a slightly stronger 2.4-unit border identify a pinned node only. The overlay is drawn on the existing card surface, leaving the foreground, theme-dependent fill and disabled pattern intact. Hover alone does not display the overlay; group highlights do not pin any member. There is no glow or animation, and the overlay never changes the hit box or route geometry. The info element displays the selected device name, or the selection hint when nothing is selected, and any routing warnings. Zoom and pan are host UI features (see `examples/demo.py`). All viewer labels travel with the SVG. A static SVG has an image role; mounting the interactive viewer changes it to a group of keyboard-accessible node buttons.
 
 - `viewer.focus(id)` highlights a node using its current SVG `data-id`. It leaves the pinned selection unchanged. These IDs can change between snapshots.
 - `viewer.selectedKey` returns the pinned selection key, or `null` if nothing is pinned. Hover leaves this value unchanged.
@@ -208,24 +269,23 @@ python -m playwright install chromium
 python tests/test_viewer.py
 ```
 
-Set `CHROMIUM_PATH` to use an existing Chromium installation. Synthetic regression cases live in `tests/fixtures.py`; they do not generate demo files. Tests cover availability, gateway transitions, geometry, group colors, translations and interactive connections, including meshes with up to 200 devices.
+Set `CHROMIUM_PATH` to use an existing Chromium installation. Synthetic regression cases live in `tests/fixtures.py`; they do not generate demo files. Tests cover availability, gateway transitions, geometry, group colors, translations, theme colors, selection and interactive connections, including meshes with up to 200 devices. The tests also check that the committed `mesh-preview.svg` matches the current generator. Regenerate it with `python examples/demo.py` when changing the generator or demo data.
 
 GitHub Actions runs tests on Python 3.10 and 3.13 and browser tests on 3.13.
 
 ### GitHub release
 
-From the repository root at the release commit, build the wheel and source archive and check their metadata:
+From the repository root at the release commit, set the intended version in `pyproject.toml`, update the changelog and installation example, regenerate the README SVG and run all tests. Start with an empty `dist/` directory, then build the wheel and source archive and check their metadata:
 
 ```sh
 python -m pip install build twine
 python -m build
-python -m twine check --strict dist/bluetooth_mesh_svg-1.4.0-py3-none-any.whl dist/bluetooth_mesh_svg-1.4.0.tar.gz
+python -m twine check --strict dist/*
 ```
 
 Create a GitHub release with a tag matching the version in `pyproject.toml`.
-For this release, use `v1.4.0` and attach the wheel and source archive checked above.
-For later releases, update the version in the file names and installation URL.
+Use the tag `v1.5.0` for version `1.5.0`. Attach the checked wheel and source archive. Mark development builds as prereleases and use their exact version in the tag.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Bundled Material Design Icons paths are distributed under Apache-2.0; see [LICENSE-MDI](LICENSE-MDI) and [LICENSE-APACHE-2.0](LICENSE-APACHE-2.0).

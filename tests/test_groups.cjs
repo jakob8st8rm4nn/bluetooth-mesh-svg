@@ -37,6 +37,7 @@ const ctx={document:{createElementNS:()=>element()}};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../python/mesh_svg/viewer.js'),'utf8'),ctx);
 const viewer=ctx.mountMesh(svg,{textContent:''});
+assert.equal(svg.getAttribute("role"), "group", "mounted SVG exposes interactive nodes");
 const visible=()=>nodes.filter(n=>n.style.opacity==='1').map(n=>n.dataset.id);
 const shown=()=>edges.filter(e=>e.style.display==='inline').map(e=>[e.dataset.a,e.dataset.b].join(':'));
 const primaryRoutes=['a0:d0','d0:d1','d0:d2','a1:d3'];
@@ -102,3 +103,18 @@ assert.ok(edges.every(e=>e.style.opacity==='1'));
 assert.ok(regions.every(r=>r.style.opacity==='1'));
 assert.equal(writes,restored);
 console.log('Group highlighting and independent focus: OK');
+
+// Hovering must never mark a selection; pinning an already-hovered node
+// must update the visible tint even when focus does not need rerouting.
+viewer.highlightKeys(null);
+viewer.reset();
+const selected=()=>nodes.filter(n=>n.getAttribute('aria-pressed')==='true').map(n=>n.dataset.id);
+nodes[3].events.pointerenter({pointerType:'mouse'});
+assert.deepEqual(selected(),[]);
+nodes[3].events.click({stopPropagation(){}});
+assert.deepEqual(selected(),['d2']);
+viewer.selectKey('key-d3');
+assert.deepEqual(selected(),['d3']);
+viewer.reset();
+assert.deepEqual(selected(),[]);
+console.log('Pinned selection tint is independent of hover: OK');

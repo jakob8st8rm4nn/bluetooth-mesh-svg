@@ -6,12 +6,12 @@ from mesh_svg import generate_mesh_svg, viewer_javascript
 def demo_svg():
     adapters = {
         "local": {"name": "Raspberry Pi · hci0", "mac": "02:00:00:01:00:01",
-                  "online": True, "disabled": False, "type": "LOCAL BLUETOOTH ADAPTER"},
+                  "online": True, "disabled": False, "type": "Local Bluetooth adapter"},
         "proxy": {"name": "ESP32 Proxy", "mac": "02:00:00:01:00:02",
-                  "online": True, "disabled": False, "type": "BLUETOOTH PROXY"},
+                  "online": True, "disabled": False, "type": "Bluetooth proxy"},
         "disabled": {"name": "Workshop proxy", "mac": "02:00:00:01:00:04",
-                     "online": False, "disabled": True, "type": "BLUETOOTH PROXY"},
-        "offline": {"name": "Spare proxy", "online": False, "disabled": False, "type": "BLUETOOTH PROXY"},
+                     "online": False, "disabled": True, "type": "Bluetooth proxy"},
+        "offline": {"name": "Spare proxy", "online": False, "disabled": False, "type": "Bluetooth proxy"},
     }
     names = ["Ceiling light", "Floor lamp", "Kitchen", "Hallway",
              "Dining room", "Bedroom", "Office", "Garage",
@@ -38,8 +38,8 @@ def demo_html(svg):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bluetooth Mesh SVG example</title>
 <style>
-body {{ background: #15191f; color: #edf2f7; font: 14px Arial; margin: 12px; }}
-button {{ background: #252b33; color: #edf2f7; border: 1px solid #8495a8;
+body {{ background: var(--mesh-svg-background, #121212); color: var(--mesh-svg-text, #e1e1e1); font: 14px Arial; margin: 12px; }}
+button {{ background: var(--mesh-svg-card, #1c1c1c); color: var(--mesh-svg-text, #e1e1e1); border: 1px solid var(--mesh-svg-divider, #373737);
           padding: 8px; border-radius: 6px; }}
 svg {{ width: 100%; height: 75vh; display: block; touch-action: none; }}
 #info {{ text-align: center; padding: 12px; }}

@@ -50,6 +50,39 @@ def main():
             }''')
             print(case, result, flush=True)
             assert not any(result[k] for k in ('bad','missing','labels','labelMissing','labelOverlap','otherBLE','otherMesh'))
+        # Theme inheritance must survive label reconstruction by the viewer.
+        from copy import deepcopy
+        themed = deepcopy(CASES['mixed'])
+        themed[1][8]['disabled'] = True
+        themed[1][3]['appearance'] = {'status_color': '#123456'}
+        themed_svg = generate_mesh_svg(*themed)
+        theme = {'--mesh-svg-background': '#f5f5f5', '--mesh-svg-card': '#ffffff',
+                 '--mesh-svg-text': '#212121', '--mesh-svg-secondary-text': '#616161',
+                 '--mesh-svg-blue-text': '#195b92', '--mesh-svg-green-text': '#186c52',
+                 '--mesh-svg-red-text': '#9e343e', '--mesh-svg-disabled-text': '#616161'}
+        apply_theme = "colors => Object.entries(colors).forEach(([k,v])=>document.body.style.setProperty(k,v))"
+        page.goto('about:blank')
+        page.set_content(themed_svg)
+        assert page.locator('svg').get_attribute('role') == 'img'
+        page.evaluate(apply_theme, theme)
+        fill = lambda selector: page.locator(selector).first.evaluate('node => getComputedStyle(node).fill')
+        assert fill('.rssi-label') == 'rgb(25, 91, 146)'
+        load(page, themed_svg)
+        assert page.locator('svg').get_attribute('role') == 'group'
+        page.evaluate(apply_theme, theme)
+        assert fill('.mesh-background') == 'rgb(245, 245, 245)'
+        assert fill('.mesh-card') == 'rgb(255, 255, 255)'
+        assert fill('.status-blue') == 'rgb(25, 91, 146)'
+        assert fill('.status-green') == 'rgb(24, 108, 82)'
+        assert fill('.status-red') == 'rgb(158, 52, 62)'
+        assert fill('.status-disabled') == 'rgb(97, 97, 97)'
+        assert page.locator('[data-id="d2"] > text').last.evaluate('node => getComputedStyle(node).fill') == 'rgb(18, 52, 86)'
+        assert fill('.rssi-label') == 'rgb(25, 91, 146)'
+        page.evaluate("viewer.focus('d3')")
+        assert fill('.edge[style*="inline"] .rssi-label') == 'rgb(25, 91, 146)'
+        page.evaluate('viewer.reset()')
+        assert fill('.rssi-label') == 'rgb(25, 91, 146)'
+        print('Static and interactive theme colors, overrides and accessible roles: OK', flush=True)
         # Logical groups do not change the physical topology or label placement.
         load(page, generate_mesh_svg(*CASES['mixed']))
         result = page.evaluate("""() => {
@@ -104,14 +137,19 @@ def main():
         assert page.locator('[data-id="d0"] .device-name').text_content() == d[1]['name']
         long=page.locator('[data-id="d2"] .device-name')
         assert long.text_content().endswith('…')
-        assert long.evaluate('e => e.getComputedTextLength()') <= 208
+        assert long.evaluate('e => e.getComputedTextLength() <= +e.dataset.maxWidth')
         assert long.get_attribute('textLength') is None
         assert page.locator('[data-id="d2"] title').text_content() == d[3]['name']
         # Hover is transient; a pinned key survives a changed index and can be cleared.
         load(page, generate_mesh_svg({'a':{'name':'Adapter','online':False, "disabled": False}}, {}, [], []))
         page.locator('.node').hover()
         assert page.evaluate('viewer.selectedKey') is None
+        assert page.locator('.node').get_attribute('aria-pressed') == 'false'
+        assert not page.locator('.selection-tint').is_visible()
         page.locator('.node').click()
+        assert page.locator('.node').get_attribute('aria-pressed') == 'true'
+        assert page.locator('.selection-tint').is_visible()
+        assert page.locator('.selection-tint rect').evaluate('e=>getComputedStyle(e).fillOpacity') == '0.1'
         key=page.evaluate('viewer.selectedKey')
         assert key is not None
         load(page, generate_mesh_svg({'new':{'name':'New','online':False, "disabled": False},'a':{'name':'Renamed','online':False, "disabled": False}}, {}, [], []))

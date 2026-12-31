@@ -4,19 +4,34 @@ from math import hypot
 import re
 from collections import defaultdict
 from collections.abc import Mapping
+from .icons import ICON_PATHS
 
-BG, TEXT, MUTED = '#15191f', '#edf2f7', '#a6b0bd'
+BG, TEXT, MUTED = '#121212', '#e1e1e1', '#a2a2a2'
+CARD, PRIMARY, DIVIDER = '#1c1c1c', '#039ac4', '#373737'
+CARD_INSET, ICON_TILE, ICON_SIZE, HEADER_GAP = 20, 40, 24, 12
 BLUE, GREEN, RED, GRAY = '#65a9e3', '#48bc98', '#bb656a', '#8495a8'
-W, H, AW, AH, GAP, PAD = 224, 110, 270, 90, 48, 24
+# Status text can be themed independently of the topology and card borders.
+DISABLED_TEXT = '#989ca4'
+# Metadata share one baseline grid. Keep the 16-unit gap below the icon,
+# and allow a 30-unit divider-to-text baseline (not a 30-unit visual gap).
+CARD_DIVIDER_Y = CARD_INSET + ICON_TILE + 16
+CARD_DETAIL_Y = CARD_DIVIDER_Y + 30
+CARD_DETAIL_STEP, CARD_STATUS_GAP, CARD_STATUS_BOTTOM = 22, 32, 24
+AW = W = 340
+AH = CARD_DETAIL_Y + CARD_STATUS_GAP + CARD_STATUS_BOTTOM
+H = AH + CARD_DETAIL_STEP
+GAP, PAD = 48, 24
 DEVICE_GAP = 24
 UNGROUPED_CARD_GAP = 76
 GROUP_GAP = 32
 # Outer lane / lamp / internal corridor / gateway / BLE corridor / adapter.
-LX, LG, CX = 155, 485, 1040
+LX = W / 2 + 43
+LG = LX + W + 106
+CX = LG + (W + AW) / 2 + 308
 WIDTH = 2*CX
 
 DEFAULT_LABELS = {
-    'lamp': 'LIGHT', 'gateway': 'GATEWAY', 'adapter': 'BLUETOOTH ADAPTER',
+    'lamp': 'Light', 'gateway': 'Gateway', 'adapter': 'Bluetooth adapter',
     'reachable': 'Reachable', 'unreachable': 'Unreachable', 'connected': 'Connected',
     'online': 'Online', 'offline': 'Offline', 'disabled': 'Disabled', 'unknown': 'Unknown',
     'mesh_id': 'Mesh ID', 'mac': 'MAC', 'rssi': 'RSSI',
@@ -67,6 +82,8 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
     status, fill, stroke, role_color and status_color overrides. These affect
     only the card, never reachability, layout, routes or group colors. Disabled
     nodes retain the disabled status and colors; their role may be customized.
+    An optional icon name selects one of the bundled MDI paths; defaults are
+    lightbulb for devices and bluetooth for adapters.
     """
     labels = {**DEFAULT_LABELS, **(labels or {})}
     preferred, last = preferred or {}, last or {}
@@ -154,14 +171,35 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
     top=min(b[1] for b in boxes)-GAP; bottom=max(b[3] for b in boxes)+GAP
     height=bottom-top
     out=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{hi-lo}" height="{height}" viewBox="{lo} {top} {hi-lo} {height}" role="img" aria-label="{escape(labels["diagram"], quote=True)}" data-select-hint="{escape(labels["select_hint"], quote=True)}" data-missing-routes="{escape(labels["missing_routes"], quote=True)}">',
-         f'<rect x="{lo}" y="{top}" width="{hi-lo}" height="{height}" rx="12" fill="{BG}"/>',
-         '<style>svg[data-missing-routes] .node:focus{outline:none} svg[data-missing-routes] .node:focus-visible > rect{stroke-width:3}</style>',
-         '<g font-family="Arial,sans-serif" text-anchor="middle">']
+         f'<rect class="mesh-background" x="{lo}" y="{top}" width="{hi-lo}" height="{height}" rx="12" fill="{BG}"/>',
+         '<style>'
+         'svg[data-missing-routes] .node:focus{outline:none}'
+         'svg[data-missing-routes] .node[aria-pressed="true"] > rect:first-of-type{stroke-width:2.4}'
+         'svg[data-missing-routes] .node:focus-visible > rect{stroke-width:3}'
+         'svg[data-missing-routes] .node[aria-pressed="true"] .selection-tint{display:inline}'
+         # A host may supply these library-owned custom properties on the inline SVG.
+         # Presentation attributes remain the standalone fallback for static renderers.
+         f'svg[data-missing-routes] .mesh-background{{fill:var(--mesh-svg-background,{BG})}}'
+         f'svg[data-missing-routes] .mesh-card{{fill:var(--mesh-svg-card,{CARD})}}'
+         f'svg[data-missing-routes] .device-name,svg[data-missing-routes] .card-primary{{fill:var(--mesh-svg-text,{TEXT})}}'
+         f'svg[data-missing-routes] .card-secondary{{fill:var(--mesh-svg-secondary-text,{MUTED})}}'
+         'svg[data-missing-routes] .card-disabled{fill:var(--mesh-svg-secondary-text,#a9adb5)}'
+         f'svg[data-missing-routes] .card-divider{{stroke:var(--mesh-svg-divider,{DIVIDER})}}'
+         f'svg[data-missing-routes] .divider{{stroke:var(--mesh-svg-divider,{GRAY})}}'
+         f'svg[data-missing-routes] .icon-paint{{fill:var(--mesh-svg-primary,{PRIMARY})}}'
+         f'svg[data-missing-routes] .status-blue,svg[data-missing-routes] .rssi-label{{fill:var(--mesh-svg-blue-text,{BLUE})}}'
+         f'svg[data-missing-routes] .status-green{{fill:var(--mesh-svg-green-text,{GREEN})}}'
+         f'svg[data-missing-routes] .status-red{{fill:var(--mesh-svg-red-text,{RED})}}'
+         f'svg[data-missing-routes] .status-disabled{{fill:var(--mesh-svg-disabled-text,{DISABLED_TEXT})}}'
+         'svg[data-missing-routes] .disabled-base{fill:var(--mesh-svg-card,#222429)}'
+         'svg[data-missing-routes] .disabled-stripe{fill:var(--mesh-svg-text,#ffffff)}'
+         '</style>',
+         '<g font-family="Roboto,Arial,sans-serif" text-anchor="middle">']
     if disabled_adapters or disabled_devices:
         out.insert(1, '<defs><pattern id="mesh-disabled-stripes" width="13" height="13" '
                       'patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-                      '<rect width="13" height="13" fill="#222429"/>'
-                      '<rect width="5" height="13" fill="#ffffff" opacity=".045"/>'
+                      '<rect class="disabled-base" width="13" height="13" fill="#222429"/>'
+                      '<rect class="disabled-stripe" width="5" height="13" fill="#ffffff" opacity=".045"/>'
                       '</pattern></defs>')
     def txt(x,y,t,size=13,color=TEXT,bold=False,max_width=None,extra=""):
         t = str(t)
@@ -208,7 +246,7 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
         d='M'+' '.join(map(str,p[0]))+''.join(' C'+' '.join(str(v) for q in p[j:j+3] for v in q) for j in range(1,len(p),3))
         out.append(f'<g class="edge" data-a="{ident(a)}" data-b="{ident(b)}" data-alt="{int(alt)}" data-label="{escape(label or "",quote=True)}" style="display:{"none" if alt else "inline"}" pointer-events="none">')
         path_index=len(out)
-        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{2.5 if dash else 3}" stroke-dasharray="{"8 7" if dash else "none"}" stroke-linecap="round"/>')
+        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="3.2" stroke-dasharray="{"8 7" if dash else "none"}" stroke-linecap="round"/>')
         if label:
             pts=normal[i]; lengths=[0.0]
             for u,v in zip(pts,pts[1:]): lengths.append(lengths[-1]+hypot(u[0]-v[0],u[1]-v[1]))
@@ -225,19 +263,19 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
             inside=[j for j,(u,v) in enumerate(pts) if abs(x-u)<=47 and abs(y-v)<=16]
             start=lengths[max(0,inside[0]-1)]; end=lengths[min(len(pts)-1,inside[-1]+1)]
             out[path_index]=out[path_index].replace('stroke-dasharray="none"',f'pathLength="{lengths[-1]}" stroke-dasharray="{start} {end-start} {lengths[-1]}"')
-            label_positions.append((x,y)); txt(x,y+5,label,15,BLUE,max_width=86)
+            label_positions.append((x,y)); txt(x,y+5,label,15,BLUE,max_width=86,extra=' class="rssi-label"')
         out.append('</g>')
     for key,(x,yy,w,h) in pos.items():
         typ,k=key; a=typ=='a'; g=not a and k in source; n=adapters[k] if a else devices[k]
         disabled = k in (disabled_adapters if a else disabled_devices)
         active = not disabled and (n['online'] if a else g or k in reachable)
         accent=(BLUE if a or g else GREEN) if active else RED
-        fill=('#252b33' if a else '#18344b' if g else '#16392f') if active else '#392326'
+        fill=CARD
         role=n.get('type',labels['adapter']) if a else labels['gateway' if g else 'lamp']
         status=labels[('online' if active else 'offline') if a else 'connected' if g else 'reachable' if active else 'unreachable']
         if disabled:
             status = labels['disabled']
-            fill, accent = 'url(#mesh-disabled-stripes)', '#989ca4'
+            fill, accent = 'url(#mesh-disabled-stripes)', DISABLED_TEXT
         stroke = '#62666e' if disabled else GRAY if a and active else accent
         appearance = n.get('appearance', {})
         if not isinstance(appearance, Mapping):
@@ -246,7 +284,7 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
             if field in appearance and not isinstance(appearance[field], str):
                 raise ValueError(f"{typ}:{k!r}: appearance.{field} must be a string")
         role = appearance.get('role', role)
-        role_color = MUTED if a else accent
+        role_color = MUTED
         status_color = accent
         if not disabled and appearance:
             status = appearance.get('status', status)
@@ -254,25 +292,70 @@ def generate_mesh_svg(adapters, devices, ble_links, mesh_links, preferred=None, 
                 _card_color(appearance[key]) if key in appearance else default
                 for key, default in (('fill', fill), ('stroke', stroke),
                                      ('role_color', role_color), ('status_color', status_color)))
+        icon = n.get('icon', 'bluetooth' if a else 'lightbulb')
+        if not isinstance(icon, str) or icon.removeprefix('mdi:') not in ICON_PATHS:
+            raise ValueError(f"{typ}:{k!r}: unsupported card icon")
+        icon = icon.removeprefix('mdi:')
         selection_key = escape(node_key(typ, k), quote=True)
-        out.append(f'<g class="node" data-id="{ident(key)}" data-key="{selection_key}" tabindex="0" role="button" aria-label="{escape(n["name"],quote=True)}" style="cursor:pointer"><title>{escape(n["name"])}</title>')
-        top=yy-h/2
-        out.append(f'<rect x="{x-w/2}" y="{top}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>')
-        txt(x,top+18,role,10,role_color,max_width=w-16)
-        name=n['name']
-        # Static SVG uses a conservative width estimate; the viewer refines it
-        # with actual browser font metrics, without changing glyph proportions.
-        def width(c):
-            return 16*(1.2 if ord(c)>255 else 1 if c in 'MWmw@%&' else .8 if c.isupper() else .65)
-        shown=name
-        remaining=w-16-width('…')
-        if sum(map(width,name))>w-16:
-            for i,c in enumerate(name):
-                remaining-=width(c)
-                if remaining<0:
-                    shown=name[:i]+'…'; break
-        txt(x,top+40,shown,16,'#a9adb5' if disabled else TEXT,True,extra=' class="device-name"')
-        if not a: txt(x,top+60,labels['mesh_id']+': '+str(n['mesh_id']),13,MUTED,max_width=w-16)
-        txt(x,top+(59 if a else 79),labels['mac']+': '+(n.get('mac') or labels['unknown']),12,MUTED,max_width=w-16); txt(x,top+(79 if a else 99),status,13,status_color,max_width=w-16); out.append('</g>')
+        out.append(f'<g class="node" data-id="{ident(key)}" data-key="{selection_key}" tabindex="0" role="button" aria-pressed="false" aria-label="{escape(n["name"],quote=True)}" style="cursor:pointer"><title>{escape(n["name"])}</title>')
+        top, left = yy-h/2, x-w/2
+        inner, right = left+CARD_INSET, left+w-CARD_INSET
+        title_x = inner+ICON_TILE+HEADER_GAP
+        title_width = right-title_x
+        # The first rect is the only geometry box for routing/hit testing.
+        card_class = ' class="mesh-card"' if not disabled and 'fill' not in appearance else ''
+        out.append(f'<rect{card_class} x="{left}" y="{top}" width="{w}" height="{h}" rx="12" fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>')
+        # Tint the actual theme-dependent card surface without changing its
+        # border color, disabled pattern, hit box, or foreground content.
+        out.append(f'<g class="selection-tint" display="none" pointer-events="none" aria-hidden="true">'
+                   f'<rect x="{left}" y="{top}" width="{w}" height="{h}" rx="12" fill="{stroke}" '
+                   'fill-opacity=".10" stroke="none"/></g>')
+        out.append(f'<g class="card-icon" data-icon="mdi:{icon}" aria-hidden="true" opacity="{.50 if disabled else 1}">'
+                   f'<rect class="icon-paint" x="{inner}" y="{top+CARD_INSET}" width="{ICON_TILE}" height="{ICON_TILE}" rx="10" fill="{PRIMARY}" fill-opacity=".18"/>'
+                   f'<path class="icon-paint" d="{ICON_PATHS[icon]}" fill="{PRIMARY}" transform="translate({inner+(ICON_TILE-ICON_SIZE)/2} {top+CARD_INSET+(ICON_TILE-ICON_SIZE)/2})"/></g>')
+        def card_text(tx, ty, value, size, color, *, anchor='start', extra='', weight=400, max_width=None):
+            value = str(value)
+            if max_width is not None:
+                # Static SVG also fits without a browser measurement pass.
+                def width(c):
+                    return size*(1.15 if ord(c)>255 else .95 if c in 'MWmw@%&' else .65 if c.isupper() else .56)
+                if sum(map(width,value)) > max_width:
+                    remaining=max_width-width('…')
+                    for i,c in enumerate(value):
+                        remaining-=width(c)
+                        if remaining < 0:
+                            value=value[:i]+'…'; break
+            out.append(f'<text x="{tx}" y="{ty}" text-anchor="{anchor}" font-size="{size}" fill="{color}" font-weight="{weight}"{extra}>{escape(value)}</text>')
+        # Preserve role/name/status information while separating header and metadata.
+        secondary = ' class="card-secondary"'
+        role_class = ' class="card-secondary device-role"' if disabled or 'role_color' not in appearance else ' class="device-role"'
+        card_text(title_x,top+55,role,12,role_color,extra=role_class,max_width=title_width)
+        name_class = ' class="device-name"' if not disabled else ' class="device-name card-disabled"'
+        card_text(title_x,top+36,n['name'],18,'#a9adb5' if disabled else TEXT,
+                  extra=name_class+f' data-max-width="{title_width}"',weight=500,max_width=title_width)
+        out.append(f'<line class="card-divider" x1="{inner}" y1="{top+CARD_DIVIDER_Y}" x2="{right}" y2="{top+CARD_DIVIDER_Y}" stroke="{DIVIDER}" stroke-width="1"/>')
+        primary = ' class="card-disabled"' if disabled else ' class="card-primary"'
+        def detail(ty,label,value):
+            card_text(inner,ty,label,14,MUTED,extra=secondary,max_width=83)
+            card_text(right,ty,value,14,'#a9adb5' if disabled else TEXT,anchor='end',
+                      extra=primary,max_width=right-inner-94)
+        if not a: detail(top+CARD_DETAIL_Y,labels['mesh_id'],n['mesh_id'])
+        detail(top+CARD_DETAIL_Y+(0 if a else CARD_DETAIL_STEP),labels['mac'],n.get('mac') or labels['unknown'])
+        status_y=top+h-CARD_STATUS_BOTTOM
+        out.append(f'<circle cx="{inner+4}" cy="{status_y-4}" r="4" fill="{status_color}"/>')
+        # Keep the status dot and outline at their original semantic colors.
+        # A caller's explicit status color takes priority over CSS theme colors.
+        status_class = ''
+        if disabled:
+            status_class = ' class="status-disabled"'
+        elif 'status_color' not in appearance:
+            if accent == RED:
+                status_class = ' class="status-red"'
+            elif accent == GREEN:
+                status_class = ' class="status-green"'
+            else:
+                status_class = ' class="status-blue"'
+        card_text(inner+15,status_y,status,14,status_color,extra=status_class,max_width=right-inner-15)
+        out.append("</g>")
     out.append('</g></svg>'); return '\n'.join(out)
 

@@ -3,6 +3,7 @@ from itertools import combinations
 from xml.etree import ElementTree as ET
 from fixtures import CASES, german_svg, example
 from mesh_svg import generate_mesh_svg
+from mesh_svg.generator import CX
 from geometry import samples, rect, overlap
 NS={'s':'http://www.w3.org/2000/svg'}
 class MeshTests(unittest.TestCase):
@@ -124,7 +125,7 @@ class MeshTests(unittest.TestCase):
     center=vx+vw/2
     for k,e in nodes.items():
      if k.startswith('a'):
-      x,y,u,v=rect(e.find('s:rect',NS)); self.assertEqual(v-y,90)
+      x,y,u,v=rect(e.find('s:rect',NS)); self.assertEqual(v-y,162)
       if name=='no_gateway': self.assertAlmostEqual((x+u)/2,center)
     divider=root.find('.//s:line[@class="divider"]',NS)
     self.assertEqual(divider is not None,name in ('no_gateway','mixed'))
@@ -170,7 +171,7 @@ class MeshTests(unittest.TestCase):
     gateways={e.attrib['data-b'] for e in root.findall('.//s:g[@class="edge"]',NS) if e.attrib['data-a'].startswith('a')}
     blocks=regions+[nodes[k] for k in gateways-grouped]
     for side in (-1,1):
-     col=sorted((b for b in blocks if ((b[0]+b[2])/2-1040)*side>0),key=lambda b:b[1])
+     col=sorted((b for b in blocks if ((b[0]+b[2])/2-CX)*side>0),key=lambda b:b[1])
      for a,b in zip(col,col[1:]): self.assertAlmostEqual(b[1]-a[3],32)
     divider=root.find('.//s:line[@class="divider"]',NS)
     if divider is not None:
@@ -192,21 +193,21 @@ class MeshTests(unittest.TestCase):
     for actual in (min(b[0] for b in boxes)-x,x+w-max(b[2] for b in boxes),min(b[1] for b in boxes)-y,y+h-max(b[3] for b in boxes)):
      self.assertAlmostEqual(actual,48)
   root=ET.fromstring(generate_mesh_svg(*CASES['001']))
-  self.assertLess(float(root.attrib['width']),1000)
-  self.assertEqual(float(root.attrib['height']),206)
+  self.assertLess(float(root.attrib['width']),1100)
+  self.assertEqual(float(root.attrib['height']),280)
  def test_availability_semantics(self):
   def status(root,k):
    n=root.find(f'.//s:g[@data-id="{k}"]',NS)
-   return n.findall('s:text',NS)[-1].text,n.find('s:rect',NS).attrib['fill']
+   return n.findall('s:text',NS)[-1].text,n.find('s:rect',NS).attrib['stroke'],n.find('s:rect',NS).attrib['fill']
   a,d,b,m,p,l=CASES['no_gateway']; d={k:dict(v,reachable=True) for k,v in d.items()}
   root=ET.fromstring(generate_mesh_svg(a,d,b,m,p,l))
   self.assertFalse(root.findall('.//s:g[@class="edge"]',NS))
-  for i in range(4): self.assertEqual(status(root,f'd{i}'),('Unreachable','#392326'))
+  for i in range(4): self.assertEqual(status(root,f'd{i}'),('Unreachable','#bb656a','#1c1c1c'))
   root=ET.fromstring(generate_mesh_svg(*CASES['mixed']))
-  self.assertEqual(status(root,'d0'),('Connected','#18344b'))
-  for i in (2,3): self.assertEqual(status(root,f'd{i}'),('Reachable','#16392f'))
-  for i in (4,5): self.assertEqual(status(root,f'd{i}'),('Unreachable','#392326'))
-  for i in (1,6,7): self.assertEqual(status(root,f'd{i}'),('Unreachable','#392326'))
+  self.assertEqual(status(root,'d0'),('Connected','#65a9e3','#1c1c1c'))
+  for i in (2,3): self.assertEqual(status(root,f'd{i}'),('Reachable','#48bc98','#1c1c1c'))
+  for i in (4,5): self.assertEqual(status(root,f'd{i}'),('Unreachable','#bb656a','#1c1c1c'))
+  for i in (1,6,7): self.assertEqual(status(root,f'd{i}'),('Unreachable','#bb656a','#1c1c1c'))
   self.assertFalse(any('d5' in (e.attrib['data-a'],e.attrib['data-b']) for e in root.findall('.//s:g[@class="edge"]',NS)))
  def test_gateway_transition(self):
   for name,expected,grouped,line in (
@@ -218,7 +219,8 @@ class MeshTests(unittest.TestCase):
     root=ET.fromstring(generate_mesh_svg(*CASES[name]))
     lamp=root.find('.//s:g[@data-id="d1"]',NS)
     self.assertEqual(lamp.findall('s:text',NS)[-1].text,expected)
-    self.assertEqual(lamp.find('s:rect',NS).attrib['fill'],'#16392f' if expected=='Reachable' else '#392326')
+    self.assertEqual(lamp.find('s:rect',NS).attrib['fill'],'#1c1c1c')
+    self.assertEqual(lamp.find('s:rect',NS).attrib['stroke'],'#48bc98' if expected=='Reachable' else '#bb656a')
     divider=root.find('.//s:line[@class="divider"]',NS)
     self.assertEqual(divider is None,grouped)
     if divider is not None:
@@ -248,9 +250,11 @@ class MeshTests(unittest.TestCase):
   self.assertEqual(root.attrib['data-select-hint'],custom['select_hint'])
   self.assertEqual(texts(root,'d2')[0],custom['lamp'])
   self.assertEqual(texts(root,'d2')[-1],'Reachable')
-  self.assertIn('Node ID: 3',texts(root,'d2'))
-  self.assertIn('MAC: ?',texts(root,'a0'))
-  self.assertEqual(texts(root,'a0')[0],'BLUETOOTH ADAPTER')
+  self.assertIn('Node ID',texts(root,'d2'))
+  self.assertIn('3',texts(root,'d2'))
+  self.assertIn('MAC',texts(root,'a0'))
+  self.assertIn('?',texts(root,'a0'))
+  self.assertEqual(texts(root,'a0')[0],'Bluetooth adapter')
   self.assertEqual(root.find('.//s:g[@class="edge"]/s:text',NS).text,'Signal: —')
   self.assertNotEqual(custom, {})
   self.assertEqual(ET.fromstring(generate_mesh_svg(*CASES['mixed'])).attrib['aria-label'],'Bluetooth mesh')

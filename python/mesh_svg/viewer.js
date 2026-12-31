@@ -2,13 +2,15 @@
 function mountMesh(svg, info) {
   const nodes=[...svg.querySelectorAll('.node')], edges=[...svg.querySelectorAll('.edge')], regions=[...svg.querySelectorAll('.region')];
   const ns=svg.namespaceURI, parent=nodes[0]?.parentNode || svg;
+  // The static image becomes a group of interactive, accessible buttons.
+  svg.setAttribute('role','group');
   const layer=()=>{const g=document.createElementNS(ns,'g');parent.append(g);return g};
   const faded=layer(), lines=layer(), activeNodes=layer();
   const boxes=new Map(nodes.map(n=>[n.dataset.id,n.querySelector('rect').getBBox()]));
   // Measure device names in the actual font; never stretch or squeeze glyphs.
   nodes.forEach(n=>{
     const text=n.querySelector('.device-name');if(!text)return;
-    const full=n.getAttribute('aria-label'),max=boxes.get(n.dataset.id).width-16;
+    const full=n.getAttribute('aria-label'),max=+text.getAttribute('data-max-width') || boxes.get(n.dataset.id).width-16;
     text.textContent=full;
     if(text.getComputedTextLength()>max){
       const chars=Array.from(full);let lo=0,hi=chars.length;
@@ -48,6 +50,7 @@ function mountMesh(svg, info) {
   const originalView=svg.getAttribute('viewBox');
   const [vx,vy,vw,vh]=originalView.split(/\s+/).map(Number),baseBounds={x:vx,y:vy,width:vw,height:vh};
   function focus(id, groupChanged=false){
+    nodes.forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.id===locked)));
     const sameFocus=id===lastFocus && lastResult;
     if(sameFocus && !groupChanged) return lastResult;
     lastFocus=id;
@@ -101,7 +104,7 @@ function mountMesh(svg, info) {
       const inside=sample(path,2).map((q,j)=>({q,l:Math.min(len,j*2)})).filter(({q})=>Math.abs(q.x-p.x)<=47&&Math.abs(q.y-p.y)<=16);
       const start=inside.length?Math.max(0,inside[0].l-2):0,end=inside.length?Math.min(len,inside[inside.length-1].l+2):0;
       path.setAttribute('pathLength',len);path.setAttribute('stroke-dasharray',`${start} ${end-start} ${len}`);
-      add('text',{x:p.x,y:p.y+5,'font-size':15,fill:'#65a9e3','text-anchor':'middle'},e.dataset.label);
+      add('text',{x:p.x,y:p.y+5,'font-size':15,fill:'#65a9e3',class:'rssi-label','text-anchor':'middle'},e.dataset.label);
       const text=e.querySelector('text');if(text.getComputedTextLength()>86){text.setAttribute('textLength',86);text.setAttribute('lengthAdjust','spacingAndGlyphs')}
     });
     const n=byId.get(id);info.textContent=(n?n.querySelector('title').textContent:svg.dataset.selectHint)+(missing?' · '+svg.dataset.missingRoutes.replaceAll('{count}',String(missing)):'');
